@@ -19,7 +19,7 @@ my_*.html
 applications.csv
 
 # Local preview / scratch (not part of the product)
-PREVIEW_*.html
+PREVIEW_*
 *.tmp
 
 # Local session context & notes (local only — never push)

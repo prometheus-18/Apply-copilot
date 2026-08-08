@@ -9,7 +9,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Apply Co-Pilot — your résumé, tailored to any job</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23ff6e3c'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23ff4c24'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'15'%20fill%3D'%23161616'%2F%3E%3Crect%20x%3D'3.5'%20y%3D'3.5'%20width%3D'57'%20height%3D'57'%20rx%3D'12.5'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M32%2014%20L15%2050%20M32%2014%20L49%2050%20M22.5%2039%20L41.5%2039'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'7'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#0b0b0f">
@@ -21,6 +21,7 @@
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.12/build/pdfmake.min.js" integrity="sha384-UbICcZf4B6+FB/cmTNLOqZzUc40rHayX14EhEDfAnFhmte7yAAA7s081OeuC8VVT" crossorigin="anonymous" onerror="window.__noPdfMake=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.12/build/vfs_fonts.js" integrity="sha384-zmD5tDN2awbMigS/yVcxHObSsdXXKh/27Y/bSII38WfNl+D7O/aVCIteAXsLY3p3" crossorigin="anonymous" onerror="window.__noPdfMake=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.23/dist/lenis.min.js" integrity="sha384-iiCtod6ZId6zT42Bar9EFXNKZh8X4VliWYWFOuY3/t1AxCvLejXExXcbluoc57CJ" crossorigin="anonymous" onerror="window.__noLenis=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" integrity="sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R" crossorigin="anonymous" onerror="window.__no3d=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.1/dist/umd/supabase.js" integrity="sha384-0x8XPoHt08aHZj+RHs8ojmhZ5IDsTLjPgblgWdriayWriqv9dic3Vkv1K2+UqgZV" crossorigin="anonymous" onerror="window.__noSupabase=1"></script>
 <style>
   /* ============================================================================================
@@ -451,6 +452,83 @@
   /* the global ::selection rule inherits --ink (now near-white); inside the white ATS paper that is
      invisible, so selections there use the paper's own ink + a tint of its accent */
   .doc::selection,.doc ::selection{background:rgba(47,93,138,.24);color:#16181d}
+  /* ============================================================================================
+     v12 "apple space" — simplicity + space pivot (owner brief 2026-08-09). OVERRIDES ONLY: the v8
+     ladder above stays intact and this section re-declares what changes, so it reads as one diff.
+     Three moves: (1) space over lines — the big containers lose their hairlines and separation
+     comes from rhythm (borders stay only where they signal: score cards, chips, inputs, knockouts);
+     (2) calmer type with more air; (3) real touch ergonomics — 44px targets, 16px inputs so iOS
+     never zooms on focus, safe-area insets for notched phones. The .doc ATS paper stays EXEMPT.
+     This block owns --sec at EVERY width (the v8 760px re-declare above is overridden by order).
+     ============================================================================================ */
+  :root{--r:14px;--r-sm:10px;--r-xl:20px;--sec:clamp(112px,12vh,152px)}
+  /* the three.js starfield canvas (created by JS on desktop only) sits on the same decoration layer
+     as #space and #dust — fixed, behind content, swallowing no clicks */
+  #stars{position:fixed;top:0;left:0;z-index:0;pointer-events:none}
+  .step>*{max-width:1160px}
+  /* space over lines */
+  .panel{border-color:transparent;padding:clamp(26px,3.4vw,46px)}
+  .box{border-color:var(--hair-soft);padding:20px}
+  .actionCluster{border-color:transparent}
+  .seclabel{margin-bottom:24px}
+  .seclabel::after{background:var(--hair-soft)}
+  th,td{padding:12px 10px}
+  /* flex:1 is basis-0 — it never wraps, so min-width:190px OVERFLOWED a phone instead of stacking.
+     A real basis keeps desktop identical and lets narrow rows wrap the score cards. */
+  .scorecard{flex-basis:190px}
+  /* nav — the Apple material recipe: an opaque-enough scrim floor (worst-case text under it still
+     reads) + blur(20) saturate(180%). Anchored scrolls clear it via scroll-padding on the root. */
+  .nav{background:rgba(11,11,15,.72);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border-bottom-color:var(--hair-soft)}
+  html{scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+  /* type — more air, same voice; display steps up to 600 (Apple headlines are semibold, never 700+) */
+  body{font-size:15.5px;line-height:1.6}
+  .hero h1{font-weight:600;line-height:1.05}
+  .authhead{font-weight:600}
+  .heroLead{font-size:clamp(17px,1.5vw,19px);line-height:1.65;margin-top:22px}
+  .heroPoints{margin-top:28px;gap:13px}
+  .heroProof{margin-top:24px}
+  .hdesc{margin-top:24px}
+  .authcard{border-color:var(--hair-soft);padding:clamp(24px,2.8vw,34px)}
+  /* motion — respond on the press (a scale, not a shove); reveals fade first, travel ≤12px, and
+     settle on the one signature curve (fade leads, slide follows — the Apple reveal grammar) */
+  button{transition:background .15s,border-color .15s,color .15s,opacity .15s,transform .1s ease-out}
+  button:active{transform:scale(.98)}
+  a,button,select,.nlinks a{touch-action:manipulation}
+  .reveal{transform:translateY(12px);transition:opacity .34s ease,transform .42s cubic-bezier(.66,0,.1,1)}
+  /* the section-link pill bar hints its own overflow on narrow screens (mask fade = "more here") */
+  @media(max-width:760px){
+    :root{--sec:clamp(76px,10vh,96px)}
+    .nlinks{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:14px}
+    .nav{padding-left:max(clamp(14px,4vw,20px),env(safe-area-inset-left));padding-right:max(clamp(14px,4vw,20px),env(safe-area-inset-right))}
+    .step{padding-left:max(clamp(16px,5vw,26px),env(safe-area-inset-left));padding-right:max(clamp(16px,5vw,26px),env(safe-area-inset-right))}
+    footer{padding-bottom:max(44px,calc(20px + env(safe-area-inset-bottom)))}
+  }
+  /* touch ergonomics — 44px Apple-HIG primary targets, 16px inputs (below 16px iOS zooms on focus) */
+  @media(pointer:coarse),(max-width:760px){
+    input[type=text],input[type=file],input[type=password],input[type=email],select{font-size:16px}
+    textarea{font-size:16px;line-height:1.5}
+    button{min-height:44px}
+    button.sm,.pwpeek,.authseg button{min-height:40px}
+    .nlinks a{min-height:40px;display:inline-flex;align-items:center}
+    .authlink{min-height:40px;display:inline-flex;align-items:center}
+  }
+  /* the résumé paper on a phone — tighter margins, dates may wrap (the PDF is untouched) */
+  @media(max-width:640px){
+    .doc{padding:clamp(14px,4.5vw,24px) clamp(14px,5vw,26px)}
+    .doc .role{flex-wrap:wrap}
+    .doc .role .r,.doc .sub2 .r{white-space:normal;text-align:right}
+    #cvSplit{padding:8px}
+    /* floating popups become bottom sheets — a popover positioned near a focused field is exactly
+       where the software keyboard lands. JS keeps setting left/top inline; the sheet overrides it. */
+    #aiPop,#aiKeysPop,#linkPop{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:100%!important;border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;max-height:80svh;overflow:auto;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+    /* the tracker table keeps its semantics and scrolls sideways with momentum instead of crushing */
+    #pane-trk table{min-width:560px}
+  }
+  @media(max-width:760px){
+    /* the JD paste box must not grow past the keyboard — cap it and let it scroll internally */
+    #inJD{max-height:44svh}
+    #pane-trk div[style*="overflow"]{-webkit-overflow-scrolling:touch}
+  }
   @media print{
     /* the page inverts by REPOINTING tokens — ~90% of chrome rules read them, so no per-rule print CSS */
     :root{--canvas:#fff;--soft:#fff;--cream:#fff;--cream-strong:#efefef;--coral-dis:#efefef;--well:#fff;--dark:#fff;--dark-el:#fff;--dark-soft:#fff;
@@ -2496,11 +2574,66 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
   /* scroll-reveal */
   try{ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:.12,rootMargin:"0px 0px -8% 0px"});
     document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);}); }catch(e){ document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");}); }
-  /* Hand-written particle field. Deliberately NOT three.js: nothing here needs a scene graph, and the
-     extension vendors every library, so a 3D engine would cost ~600KB per install for this. Pauses once
-     the hero is scrolled past or the tab is hidden, and never starts under prefers-reduced-motion. */
+  /* Hero field (v12) — a three.js starfield on desktop, the hand-written 2D dust everywhere else.
+     The v10 "no 3D engine" call is reversed by the owner FOR THE WEB ONLY: the extension build DROPS
+     the three.js tag (window.THREE is absent there), mobile/coarse pointers never load the scene, and
+     the 2D field below is the working fallback for CDN failure, WebGL failure and old hardware.
+     Same discipline as ever: ONE scene over the hero only, fog-depth points, additive blending with
+     depthWrite off, DPR capped at 2, no postprocessing, a FRAME BUDGET refilled by interaction,
+     parked past the hero / in hidden tabs, and never started under prefers-reduced-motion. */
   (function(){
     var cvs=document.getElementById("dust"); if(!cvs||reduce||!cvs.getContext)return;
+    function init3d(){
+      if(window.__no3d||!window.THREE||!matchMedia("(pointer:fine)").matches||innerWidth<980)return false;
+      try{
+        var T=window.THREE,W=innerWidth,H=innerHeight;
+        var gl=document.createElement("canvas"); gl.id="stars"; gl.setAttribute("aria-hidden","true");
+        cvs.parentNode.insertBefore(gl,cvs);
+        var ren=new T.WebGLRenderer({canvas:gl,alpha:true,antialias:false,powerPreference:"low-power"});
+        ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+        var scene=new T.Scene(); scene.fog=new T.Fog(0x0b0b0f,26,94);
+        var cam=new T.PerspectiveCamera(60,W/H,1,120); cam.position.z=10;
+        /* star count scales with viewport, hard-capped — density, not spectacle */
+        var N=Math.max(320,Math.min(900,Math.round(W*H/1800)));
+        var pos=new Float32Array(N*3),col=new Float32Array(N*3);
+        var ind=[138/255,154/255,255/255],cor=[204/255,120/255,92/255];
+        for(var i=0;i<N;i++){ pos[i*3]=(Math.random()-0.5)*120; pos[i*3+1]=(Math.random()-0.5)*70; pos[i*3+2]=-Math.random()*84-6;
+          var c=Math.random()<0.24?cor:ind,f=0.55+Math.random()*0.45;
+          col[i*3]=c[0]*f; col[i*3+1]=c[1]*f; col[i*3+2]=c[2]*f; }
+        var geo=new T.BufferGeometry();
+        geo.setAttribute("position",new T.BufferAttribute(pos,3));
+        geo.setAttribute("color",new T.BufferAttribute(col,3));
+        /* gl.POINTS are SQUARES — a canvas-drawn radial sprite turns them into soft round stars */
+        var sc=document.createElement("canvas"); sc.width=sc.height=64;
+        var sg=sc.getContext("2d"),grd=sg.createRadialGradient(32,32,0,32,32,32);
+        grd.addColorStop(0,"rgba(255,255,255,1)"); grd.addColorStop(0.4,"rgba(255,255,255,.55)"); grd.addColorStop(1,"rgba(255,255,255,0)");
+        sg.fillStyle=grd; sg.fillRect(0,0,64,64);
+        /* opacity .42 over fog keeps the composite inside the atmosphere contrast budget — never raise blind */
+        var mat=new T.PointsMaterial({size:1.3,map:new T.CanvasTexture(sc),sizeAttenuation:true,vertexColors:true,transparent:true,opacity:0.42,blending:T.AdditiveBlending,depthWrite:false});
+        var pts=new T.Points(geo,mat); scene.add(pts);
+        var mx=0,my=0,live=true,raf=0,frames=900,rot=0;
+        function size(){ W=innerWidth; H=innerHeight; ren.setSize(W,H,true); cam.aspect=W/H; cam.updateProjectionMatrix(); }
+        function step(){ raf=0; if(!live||frames<=0)return; frames--;
+          rot+=0.00035; pts.rotation.y=rot;
+          cam.position.x+=((mx*1.6)-cam.position.x)*0.03;
+          cam.position.y+=((-my)-cam.position.y)*0.03;
+          cam.lookAt(0,0,-40);
+          ren.render(scene,cam);
+          raf=requestAnimationFrame(step); }
+        function kick(){ if(live&&frames>0&&!raf)raf=requestAnimationFrame(step); }
+        /* parking CLEARS the frame — a fixed canvas keeps its last paint, and a frozen starfield must
+           never sit under section text once the hero is scrolled past (the 2D field clears too) */
+        function setLive(on){ if(on===live)return; live=on; if(on){ frames=900; kick(); } else { if(raf)cancelAnimationFrame(raf); raf=0; ren.clear(); } }
+        addEventListener("resize",function(){ size(); frames=900; kick(); },{passive:true});
+        addEventListener("pointermove",function(e){ mx=e.clientX/W-0.5; my=e.clientY/H-0.5; frames=900; kick(); },{passive:true});
+        document.addEventListener("visibilitychange",function(){ setLive(!document.hidden&&pageYOffset<innerHeight*1.35); });
+        gl.addEventListener("webglcontextlost",function(e){ e.preventDefault(); setLive(false); },false);
+        window.__dust=function(y){ setLive(!document.hidden&&y<innerHeight*1.35); };
+        size(); kick();
+        return true;
+      }catch(e){ return false; }
+    }
+    if(init3d())return;   /* 3D took the hero — the 2D field below stays dormant */
     var ctx=cvs.getContext("2d"); if(!ctx)return;
     /* frames is a budget, not a flag: it refills on interaction and drains otherwise, so an idle hero
        costs nothing and a headless capture is never held open by an endless rAF chain. */
