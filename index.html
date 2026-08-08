@@ -2580,11 +2580,13 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
      the 2D field below is the working fallback for CDN failure, WebGL failure and old hardware.
      Same discipline as ever: ONE scene over the hero only, fog-depth points, additive blending with
      depthWrite off, DPR capped at 2, no postprocessing, a FRAME BUDGET refilled by interaction,
-     parked past the hero / in hidden tabs, and never started under prefers-reduced-motion. */
+     parked past the hero / in hidden tabs. Under prefers-reduced-motion BOTH fields render ONE
+     static frame — reduced motion means no movement, not no decoration (owners with Windows
+     "animation effects" off were seeing nothing at all and reading it as a broken deploy). */
   (function(){
-    var cvs=document.getElementById("dust"); if(!cvs||reduce||!cvs.getContext)return;
+    var cvs=document.getElementById("dust"); if(!cvs||!cvs.getContext)return;
     function init3d(){
-      if(window.__no3d||!window.THREE||!matchMedia("(pointer:fine)").matches||innerWidth<980)return false;
+      if(window.__no3d||!window.THREE||innerWidth<980)return false;
       try{
         var T=window.THREE,W=innerWidth,H=innerHeight;
         var gl=document.createElement("canvas"); gl.id="stars"; gl.setAttribute("aria-hidden","true");
@@ -2619,13 +2621,13 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           cam.position.y+=((-my)-cam.position.y)*0.03;
           cam.lookAt(0,0,-40);
           ren.render(scene,cam);
-          raf=requestAnimationFrame(step); }
+          if(!reduce)raf=requestAnimationFrame(step); }
         function kick(){ if(live&&frames>0&&!raf)raf=requestAnimationFrame(step); }
         /* parking CLEARS the frame — a fixed canvas keeps its last paint, and a frozen starfield must
            never sit under section text once the hero is scrolled past (the 2D field clears too) */
         function setLive(on){ if(on===live)return; live=on; if(on){ frames=900; kick(); } else { if(raf)cancelAnimationFrame(raf); raf=0; ren.clear(); } }
         addEventListener("resize",function(){ size(); frames=900; kick(); },{passive:true});
-        addEventListener("pointermove",function(e){ mx=e.clientX/W-0.5; my=e.clientY/H-0.5; frames=900; kick(); },{passive:true});
+        if(!reduce)addEventListener("pointermove",function(e){ mx=e.clientX/W-0.5; my=e.clientY/H-0.5; frames=900; kick(); },{passive:true});
         document.addEventListener("visibilitychange",function(){ setLive(!document.hidden&&pageYOffset<innerHeight*1.35); });
         gl.addEventListener("webglcontextlost",function(e){ e.preventDefault(); setLive(false); },false);
         window.__dust=function(y){ setLive(!document.hidden&&y<innerHeight*1.35); };
@@ -2656,11 +2658,11 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           if(d<110){ ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
             ctx.strokeStyle="rgba(204,120,92,"+(((1-d/110)*(0.05+near*0.09))).toFixed(3)+")";
             ctx.lineWidth=0.6; ctx.stroke(); } } }
-      raf=requestAnimationFrame(step); }
+      if(!reduce)raf=requestAnimationFrame(step); }
     function kick(){ if(live&&frames>0&&!raf)raf=requestAnimationFrame(step); }
     function setLive(on){ if(on===live)return; live=on; if(on){ frames=260; kick(); } else { if(raf)cancelAnimationFrame(raf); raf=0; ctx.clearRect(0,0,W,H); } }
     addEventListener("resize",function(){ size(); frames=260; kick(); },{passive:true});
-    addEventListener("pointermove",function(e){ mx=e.clientX; my=e.clientY; frames=260; kick(); },{passive:true});
+    if(!reduce)addEventListener("pointermove",function(e){ mx=e.clientX; my=e.clientY; frames=260; kick(); },{passive:true});
     addEventListener("pointerout",function(e){ if(!e.relatedTarget){ mx=-1e4; my=-1e4; } },{passive:true});
     document.addEventListener("visibilitychange",function(){ setLive(!document.hidden&&pageYOffset<innerHeight*1.35); });
     window.__dust=function(y){ setLive(!document.hidden&&y<innerHeight*1.35); };
