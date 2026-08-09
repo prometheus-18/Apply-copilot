@@ -536,6 +536,30 @@
   .scstrip .score-big{font-size:30px}
   .scstrip .sm{margin-top:7px;padding:3px 10px}
   .kchip.evc{cursor:pointer}
+  /* ===== v13 — light workspace (.lite) inside the dark frame ========================================
+     The print-block mechanism (repoint tokens; ~90% of rules follow), scoped to a class. The hero, nav
+     and footer keep the v12 dark space identity; the nine working sections carry class="step lite", and
+     the four JS-created popups get className="lite" at their creation sites. Mono wells (#mPreview /
+     #runLog / .runlog) deliberately KEEP the dark terminal chrome inside the light workspace. Soft
+     shadows exist ONLY here (the dark frame stays shadow-free; :root declares the tokens as none for
+     the [26] var census). Every colour pair below is AA-gated computationally by stress_pro [41]. */
+  :root{--shadow-sm:none;--shadow-md:none}
+  .lite{ color-scheme:light;
+    --canvas:#f7f7f9;--soft:#ffffff;--cream:#efeff3;--cream-strong:#e6e6ec;
+    --ink:#16161d;--bodyc:#3c3c46;--body-strong:#26262e;--muted:#63636f;--muted-soft:#6e6e7a;
+    --hair:#dcdce3;--hair-soft:#e7e7ed;--scroll-th:#c9c9d2;--scroll-th-hi:#adadbb;
+    --coral:#a9583e;--coral-act:#8f4630;--on-acc:#ffffff;--coral-dis:#e6e6ec;
+    --teal:#1d6b5d;--amber:#7d5a0c;--succ:#1d6b3d;--warn:#7d5a0c;--err:#a02020;
+    --have:#1d6b3d;--have-soft:rgba(29,107,61,.10);--have-ln:rgba(29,107,61,.45);
+    --btn-ln:#b9b9c6;
+    --acc:#a9583e;--acc-soft:rgba(169,88,62,.10);
+    --positive:#1d6b3d;--positive-soft:rgba(29,107,61,.10);--warning:#7d5a0c;--warning-soft:rgba(125,90,12,.12);
+    --shadow-sm:0 1px 2px rgba(16,16,24,.06),0 1px 1px rgba(16,16,24,.04);
+    --shadow-md:0 4px 18px rgba(16,16,24,.07),0 1px 3px rgba(16,16,24,.05);
+    background:var(--canvas);color:var(--bodyc);
+  }
+  .lite .panel{background:var(--soft);box-shadow:var(--shadow-md)}
+  .lite .box,.lite .actionCluster{box-shadow:var(--shadow-sm)}
   @media print{
     /* the page inverts by REPOINTING tokens — ~90% of chrome rules read them, so no per-rule print CSS */
     :root{--canvas:#fff;--soft:#fff;--cream:#fff;--cream-strong:#efefef;--coral-dis:#efefef;--well:#fff;--dark:#fff;--dark-el:#fff;--dark-soft:#fff;
@@ -630,7 +654,7 @@
   </section>
 
   <!-- MASTER -->
-  <section class="step" id="pane-mr"><div class="wm reveal" aria-hidden="true">Master</div><div class="panel reveal">
+  <section class="step lite" id="pane-mr"><div class="wm reveal" aria-hidden="true">Master</div><div class="panel reveal">
     <div class="seclabel">⓪ · Master résumé</div>
     <div id="mEmpty">
       <div class="banner"><b>Start with one source of truth.</b> Upload your résumé or paste its source once; every job then gets a tailored, ATS-clean version. A LaTeX master stays verbatim, so tailored bullets can splice back into your .tex for Overleaf. No extra forms or AI keys required.</div>
@@ -663,7 +687,7 @@
   </div></section>
 
   <!-- JOB -->
-  <section class="step" id="pane-job"><div class="wm reveal" aria-hidden="true">Target</div><div class="panel reveal">
+  <section class="step lite" id="pane-job"><div class="wm reveal" aria-hidden="true">Target</div><div class="panel reveal">
     <div class="seclabel">◆ · Paste the job</div>
     <div class="frm">
       <div><label class="fld" for="inCompany">Company</label><input type="text" id="inCompany" placeholder="e.g. ProcDNA"></div>
@@ -676,12 +700,12 @@
   </div></section>
 
   <!-- FIT -->
-  <section class="step" id="pane-kw"><div class="wm reveal" aria-hidden="true">Verdict</div><div class="panel reveal">
+  <section class="step lite" id="pane-kw"><div class="wm reveal" aria-hidden="true">Verdict</div><div class="panel reveal">
     <div class="seclabel">① · Scores</div>
     <div id="kwEmpty" class="empty">Set your master (⓪), paste a JD (◆), hit <b>Run analysis</b>. Your <b>honest scores</b> show here first — job match, ATS readiness, evidence coverage, recruiter readiness.</div>
     <div id="kwRun" style="display:none">
       <div class="box" style="margin-bottom:0">
-        <h5><span>// Analysis in progress</span><span class="chip"><i class="dot"></i>Running</span></h5>
+        <h5><span id="runHead">// Analysis in progress</span><span class="chip" id="runChip"><i class="dot"></i>Running</span></h5>
         <div class="runlog mono" id="runLog" aria-live="polite"></div>
       </div>
     </div>
@@ -716,7 +740,7 @@
   </div></section>
 
   <!-- RESUME -->
-  <section class="step" id="pane-cv"><div class="wm reveal" aria-hidden="true">Résumé</div><div class="panel reveal">
+  <section class="step lite" id="pane-cv"><div class="wm reveal" aria-hidden="true">Résumé</div><div class="panel reveal">
     <div class="seclabel">② · Custom résumé</div>
     <div id="cvEmpty" class="empty">Set your master (⓪) and run analysis to see your custom résumé here.</div>
     <div id="cvBody" style="display:none">
@@ -750,7 +774,7 @@
   </div></section>
 
   <!-- COVER -->
-  <section class="step" id="pane-cl"><div class="wm reveal" aria-hidden="true">Letter</div><div class="panel reveal">
+  <section class="step lite" id="pane-cl"><div class="wm reveal" aria-hidden="true">Letter</div><div class="panel reveal">
     <div class="seclabel">③ · Cover letter</div>
     <div id="clEmpty" class="empty">Run analysis to generate a matching cover letter.</div>
     <div id="clBody" style="display:none">
@@ -763,13 +787,13 @@
   </div></section>
 
   <!-- OUTREACH -->
-  <section class="step" id="pane-out"><div class="wm reveal" aria-hidden="true">Outreach</div><div class="panel reveal">
+  <section class="step lite" id="pane-out"><div class="wm reveal" aria-hidden="true">Outreach</div><div class="panel reveal">
     <div class="seclabel">④ · LinkedIn Outreach</div>
     <div id="outEmpty" class="empty">Run analysis to build the outreach kit.</div><div id="outBody" style="display:none"></div>
   </div></section>
 
   <!-- FIND JOBS -->
-  <section class="step" id="pane-trk"><div class="wm reveal" aria-hidden="true">Tracker</div><div class="panel reveal">
+  <section class="step lite" id="pane-trk"><div class="wm reveal" aria-hidden="true">Tracker</div><div class="panel reveal">
     <div class="seclabel">⑤ · Job Tracker</div>
     <div class="row" id="trkStats" style="gap:8px;margin-bottom:8px"></div>
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="hint">Saved in your browser · export opens in <b>Excel</b> &amp; <b>Google Sheets</b>.</div><div class="row"><button class="sm ghost" data-act="copyTrk">⧉ Copy for Sheets</button><button class="sm primary" data-act="exportCSV">⬇ Export CSV</button></div></div>
@@ -777,7 +801,7 @@
   </div></section>
 
   <!-- FIND JOBS (last) -->
-  <section class="step" id="pane-find"><div class="wm reveal" aria-hidden="true">Discover</div><div class="panel reveal">
+  <section class="step lite" id="pane-find"><div class="wm reveal" aria-hidden="true">Discover</div><div class="panel reveal">
     <div class="seclabel">⑥ · Find Jobs</div>
     <div class="banner">Find more jobs like this one — open one, copy its JD, paste it in ◆ Job Description, tailor again.</div>
     <div class="frm">
@@ -788,7 +812,7 @@
   </div></section>
 
   <!-- SUPPORT -->
-  <section class="step" id="pane-support"><div class="wm reveal" aria-hidden="true">Support</div><div class="panel reveal support">
+  <section class="step lite" id="pane-support"><div class="wm reveal" aria-hidden="true">Support</div><div class="panel reveal support">
     <div class="seclabel">♥ · Support the project</div>
     <div class="blurb">Apply Co·Pilot is free and always will be. If it helped you land an interview, you can support its development — any amount, straight from any UPI app.</div>
     <div class="qrcard"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#000000" d="M4 4.5h7m2 0h5m1 0h2m1 0h3m2 0h1m2 0h7M4 5.5h1m5 0h1m2 0h3m1 0h3m1 0h2m2 0h2m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h1m3 0h2m5 0h3m4 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h4m5 0h2m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h1m3 0h2m2 0h1m2 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h2m1 0h2m2 0h2m4 0h2m3 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h4m3 0h1m3 0h4M4 12.5h1m1 0h5m2 0h1m1 0h7m2 0h1m1 0h1m3 0h5M5 13.5h1m2 0h2m3 0h2m1 0h1m6 0h6m1 0h1m3 0h3M4 14.5h1m4 0h2m1 0h5m2 0h2m4 0h1m3 0h3m2 0h2M5 15.5h1m1 0h1m5 0h2m3 0h3m3 0h2m2 0h1m1 0h2m1 0h3M4 16.5h1m3 0h1m1 0h3m1 0h1m6 0h3m1 0h2m4 0h2M5 17.5h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h3m1 0h2m4 0h2M7 18.5h11m3 0h2m1 0h1m3 0h1m2 0h1m2 0h2M4 19.5h4m1 0h1m4 0h1m2 0h2m1 0h1m1 0h1m2 0h1m2 0h2m1 0h1m1 0h3M5 20.5h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1m4 0h4m2 0h1m2 0h1M8 21.5h1m3 0h1m1 0h1m1 0h3m2 0h7m1 0h2m5 0h1M4 22.5h3m1 0h1m1 0h2m2 0h2m3 0h1m4 0h1m1 0h1m1 0h3m1 0h4M5 23.5h3m1 0h1m4 0h1m1 0h1m2 0h1m4 0h2m2 0h2m2 0h1m1 0h3M4 24.5h2m1 0h2m1 0h2m1 0h2m2 0h2m7 0h1m1 0h2m2 0h2m2 0h1M4 25.5h1m2 0h1m1 0h1m1 0h1m2 0h2m1 0h3m1 0h5m1 0h1m1 0h1m5 0h2M4 26.5h1m1 0h6m1 0h1m2 0h2m1 0h1m4 0h1m5 0h6M4 27.5h1m2 0h1m5 0h1m1 0h1m8 0h2m2 0h2m3 0h2m1 0h1M4 28.5h1m2 0h1m1 0h2m1 0h3m2 0h1m1 0h3m1 0h2m1 0h1m1 0h6m2 0h1M12 29.5h1m2 0h1m1 0h2m2 0h5m1 0h2m3 0h1m3 0h1M4 30.5h7m2 0h1m1 0h1m3 0h2m1 0h1m2 0h4m1 0h1m1 0h1m2 0h1M4 31.5h1m5 0h1m1 0h2m2 0h1m2 0h1m5 0h4m3 0h1m1 0h3M4 32.5h1m1 0h3m1 0h1m1 0h9m2 0h1m2 0h1m1 0h5m2 0h2M4 33.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m1 0h6m3 0h2m1 0h3M4 34.5h1m1 0h3m1 0h1m1 0h4m3 0h1m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1M4 35.5h1m5 0h1m2 0h3m2 0h1m1 0h1m2 0h1m1 0h2m5 0h1m1 0h1M4 36.5h7m1 0h2m2 0h1m1 0h1m1 0h3m3 0h3m1 0h1m1 0h1m2 0h1"/></svg>
@@ -2181,14 +2205,24 @@ function detCover(c,r,cv,bk){ cv=cv||{};
   if(wsum(parts)>250&&sumBits.length>1)parts=[p1,"\n\n"+(sumBits.slice(0,1).map(firstPerson).join(" ").trim())+evid,pGap,p4];
   return sanitizeCover(head+parts.join(""))+"\n\n"+sig; }
 
-/* ===== generate (staged) ===== */
+/* ===== generate ===== */
 let CUR=null;
-const STAGES=["Reading résumé structure","Extracting JD requirements & keywords","Scoring your current ATS fit","Checking seniority & experience-fit","Tailoring bullets & surfacing keywords","Composing summary & cover letter","Rendering documents"];
-function runStages(done){ const box=document.getElementById("runLog"); box.innerHTML=""; let i=0;
-  (function step(){ if(i>=STAGES.length){ done(); return; }
-    const prev=box.lastChild; if(prev){prev.classList.remove("now");prev.classList.add("done");prev.textContent="✓ "+prev.textContent.replace(/^[◇✓]\s*/,"");}
-    const line=document.createElement("div"); line.className="runline now"; line.textContent="◇ "+STAGES[i]+"…"; box.appendChild(line);
-    i++; setTimeout(step,560+(i%2?340:140)); })(); }
+/* v13 — the honest receipt. The deterministic pass is synchronous and sub-second, so the run log
+   states what it DID, with real numbers and the real elapsed time — the old 7-step setTimeout ticker
+   that simulated work is gone ("do not fake progress"). AI passes (✦) report their own real timing. */
+function runReceipt(res,ms){ const box=document.getElementById("runLog"); if(!box||!res)return;
+  const px=(res.parsed&&res.parsed.experience)||[],bl=[].concat.apply([],px.map(e=>e.bullets||[]).concat(((res.parsed&&res.parsed.projects)||[]).map(p=>p.bullets||[])));
+  const b=res.buckets||{},req=(b.reqHave||[]).length+(b.reqMiss||[]).length,pref=(b.prefHave||[]).length+(b.prefMiss||[]).length;
+  const lines=["✓ Parsed the résumé — "+px.length+" roles · "+bl.length+" bullets · "+(((res.parsed&&res.parsed.skills)||[]).length)+" skill groups",
+    "✓ Extracted this JD's demands — "+req+" required · "+pref+" preferred",
+    "✓ Scored the honest fit — "+res.orig.score+"/100 before tailoring",
+    "✓ Checked seniority & experience — "+((res.have&&res.have.years)||0)+" yrs vs "+((res.need&&res.need.years)?res.need.years+"+ asked":"years unspecified"),
+    "✓ Reordered bullets, projects & skills toward this JD",
+    "✓ Composed the summary & cover letter from your own material",
+    "✓ Rendered the documents"];
+  box.innerHTML=lines.map(l=>'<div class="runline done">'+esc(l)+'</div>').join("")+'<div class="runline done" style="opacity:.72">deterministic · ran in your browser in '+ms+'ms · nothing simulated</div>';
+  const rh=document.getElementById("runHead"),rc=document.getElementById("runChip");
+  if(rh)rh.textContent="// Analysis receipt"; if(rc)rc.innerHTML="✓ done in "+ms+"ms"; }
 function run(){
   if(!masterReady()){ tab("mr"); flash("inMsg","Upload your résumé first (⓪ Master).",5000); return; }
   const company=(val("inCompany")||"the company").trim(), role=(val("inRole")||"the role").trim(), jd=val("inJD").trim(), url=val("inUrl").trim();
@@ -2196,14 +2230,15 @@ function run(){
   const btn=document.getElementById("goBtn"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Analyzing…';
   document.getElementById("kwEmpty").style.display="none"; document.getElementById("kwBody").style.display="none"; document.getElementById("kwRun").style.display="block";
   tab("kw");
-  runStages(()=>{ const res=analyze(company,role,jd);
+  /* one frame so the spinner paints, then the real synchronous pass — no simulated stages */
+  requestAnimationFrame(()=>{ const t0=Date.now(); const res=analyze(company,role,jd);
     if(!res){ btn.disabled=false; btn.innerHTML="▶ Run analysis & tailor"; document.getElementById("kwRun").style.display="none"; document.getElementById("kwEmpty").style.display="block"; flash("inMsg","Couldn't read your résumé — re-upload it in ⓪ Master.",6000); tab("mr"); return; }
     CUR=Object.assign({url,jd},res); CUR.cvBase=JSON.parse(JSON.stringify(res.cv)); CUR.added=[];   /* v13: jd rides on CUR — snapshots + restore need it */
     CUR.cv0=JSON.parse(JSON.stringify(res.cv));   /* pristine snapshot — powers "↺ Original" */
     CUR.texSig=hash32((company||"")+"|"+(role||"")+"|"+jd)^hash32(M.raw);   /* per-job fingerprint for the LaTeX Studio draft */
-    renderAll();
-    document.getElementById("kwRun").style.display="none"; document.getElementById("kwBody").style.display="block";
-    btn.disabled=false; btn.innerHTML="▶ Run analysis & tailor"; flash("inMsg","Done — original score in ① Fit, tailored résumé in ② Résumé →",7000);
+    renderAll(); runReceipt(res,Date.now()-t0);
+    document.getElementById("kwBody").style.display="block";   /* the receipt box stays visible above the scores — it is a record, not a spinner */
+    btn.disabled=false; btn.innerHTML="▶ Run analysis & tailor"; flash("inMsg","Done — scores in ①, tailored résumé in ② →",7000);
   }); }
 
 /* ===== render ===== */
@@ -2461,7 +2496,7 @@ function toggleEdit(id,btn){ const d=document.getElementById(id); const on=d.con
    into the PDF via domRuns/domToDocDef and into Copy-text; the master résumé + CUR.cvBase are never touched. */
 let _linkPop=null,_linkA=null,_linkDoc=null;
 function linkPopEl(){ if(_linkPop)return _linkPop;
-  const p=document.createElement("div"); p.id="linkPop";
+  const p=document.createElement("div"); p.id="linkPop"; p.className="lite";
   p.innerHTML='<p class="lpt">Edit link</p>'+
     '<label>Display text</label><input id="lpText" type="text" autocomplete="off" spellcheck="false">'+
     '<label>URL</label><input id="lpUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://…">'+
@@ -3543,12 +3578,12 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
 
   /* ---- fab + popup ---- */
   var _aiPop=null,_aiFab=null,_aiCtx=null,_aiTone="balanced",_aiLen=0,_aiBusy=false,_aiSeq=0;
-  function aiFabEl(){ if(_aiFab)return _aiFab; var f=document.createElement("div"); f.id="aiFab"; f.textContent="✦"; f.title="AI edit";
+  function aiFabEl(){ if(_aiFab)return _aiFab; var f=document.createElement("div"); f.id="aiFab"; f.className="lite"; f.textContent="✦"; f.title="AI edit";
     f.addEventListener("mousedown",function(e){ e.preventDefault(); e.stopPropagation(); });
     f.addEventListener("click",function(){ f.style.display="none"; if(_aiCtx)openAiPop(); });
     document.body.appendChild(f); _aiFab=f; return f; }
   function aiPopEl(){ if(_aiPop)return _aiPop;
-    var p=document.createElement("div"); p.id="aiPop";
+    var p=document.createElement("div"); p.id="aiPop"; p.className="lite";
     p.innerHTML='<p class="lpt"><span id="apTitle">✦ AI edit</span><span class="x" data-act="aiPopClose">✕</span></p>'+
       '<p class="orig" id="apOrig"></p>'+
       '<div id="apTones"></div>'+
@@ -4030,7 +4065,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
   /* ---- ⚙ AI settings popup (key + model; key is never echoed back) ---- */
   var _aiKeys=null;
   function aiKeysPopEl(){ if(_aiKeys)return _aiKeys;
-    var p=document.createElement("div"); p.id="aiKeysPop";
+    var p=document.createElement("div"); p.id="aiKeysPop"; p.className="lite";
     p.innerHTML='<p class="lpt"><span>⚙ AI settings</span><span class="x" data-act="aiKeysClose">✕</span></p>'+
       '<label>Provider — optional, use your own free key</label>'+
       '<select id="akProv" data-chg="aiKeysProv">'+Object.keys(BYOK_PROV).map(function(k){return '<option value="'+k+'">'+esc(BYOK_PROV[k].label)+'</option>';}).join("")+'</select>'+
