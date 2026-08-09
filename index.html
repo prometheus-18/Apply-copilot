@@ -720,8 +720,10 @@
     <div id="cvEmpty" class="empty">Set your master (⓪) and run analysis to see your custom résumé here.</div>
     <div id="cvBody" style="display:none">
       <div class="doc-toolbar"><div class="doc-context">Custom CV · <b id="cvFor">—</b></div>
-        <div class="doc-actions"><div class="actionCluster"><select id="cvTpl" data-chg="cvTpl" title="Résumé template. Classic ATS is the pure-black, no-accent, no-table convention shared by the Fortune-500 résumés this app is calibrated against — links stay clickable but read as underlines, so nothing depends on colour. Gold is the accented LaTeX look."><option value="classic">Template: Classic ATS (black)</option><option value="gold">Template: Gold (accent)</option></select><select id="cvFit" data-chg="cvFit" title="Page fit — 'keep everything' applies no page-fit trimming (the PDF flows to ~1.5 pages); '1 page' condenses, and the note below names what gets trimmed"><option value="fit1">Fit: 1 page, keep everything (auto-size)</option><option value="keep">Fit: keep everything (flow to ~1.5 pg)</option><option value="one">Fit: condense to 1 page</option><option value="two">Fit: 2 pages, full size</option></select><button class="sm ghost" data-act="resetResume" title="Restore the résumé as originally generated — discards AI rewrites and manual edits">↺ Original</button></div><div class="actionCluster"><button class="sm ghost" data-act="aiImproveAll" title="Improves your first ~12 bullets + the summary, with an AI self-critique pass — facts locked. Your master is not uploaded.">✦ Improve (quick)</button><button class="sm ghost" data-act="aiTailorJD" title="One AI pass over the whole résumé — summary + bullets rewritten toward this JD, grounded in your master; facts locked">✦ Tailor to JD</button><button class="sm ghost" data-act="aiAudit" title="Three AI reviewers in one pass — ATS, recruiter, hiring manager. Scores, missing hiring signals (marked supported-by-your-master or not), per-bullet fixes. Critique only — changes nothing.">🔬 Audit</button><button class="sm ghost" id="cmpBtn" data-act="cvCompare" title="Toggle — shows your parsed master beside the generated résumé so you can see exactly what changed. Collapses the ⌘ LaTeX Studio, which needs the same two columns.">⇆ vs master</button><button class="sm ghost" id="editBtn" data-act="edit" data-arg="resumeDoc" title="Edit any line in place; while editing, click a line for the ✦ AI edit popup">✎ Edit</button></div><div class="actionCluster"><button class="sm primary" data-act="downloadResume" title="Real vector PDF — clickable links, selectable text, no watermark">⬇ Download PDF</button><button class="sm ghost" data-act="copyDoc" data-arg="resumeDoc">Copy text</button><button class="sm ghost" id="texDlBtn" data-act="downloadTex" style="display:none" title="Downloads exactly what is in the ⌘ LaTeX Studio editor — compile it in Overleaf">⬇ Tailored .tex</button><button class="sm ghost" id="texCpBtn" data-act="copyTex" style="display:none" title="Copies exactly what is in the ⌘ LaTeX Studio editor">Copy LaTeX</button></div></div></div>
+        <div class="doc-actions"><div class="actionCluster"><select id="cvTpl" data-chg="cvTpl" title="Résumé template. Classic ATS is the pure-black, no-accent, no-table convention shared by the Fortune-500 résumés this app is calibrated against — links stay clickable but read as underlines, so nothing depends on colour. Gold is the accented LaTeX look."><option value="classic">Template: Classic ATS (black)</option><option value="gold">Template: Gold (accent)</option></select><select id="cvFit" data-chg="cvFit" title="Page fit — 'keep everything' applies no page-fit trimming (the PDF flows to ~1.5 pages); '1 page' condenses, and the note below names what gets trimmed"><option value="fit1">Fit: 1 page, keep everything (auto-size)</option><option value="keep">Fit: keep everything (flow to ~1.5 pg)</option><option value="one">Fit: condense to 1 page</option><option value="two">Fit: 2 pages, full size</option></select><button class="sm ghost" data-act="resetResume" title="Restore the résumé as originally generated — discards AI rewrites and manual edits">↺ Original</button></div><div class="actionCluster"><button class="sm ghost" data-act="aiImproveAll" title="Improves your first ~12 bullets + the summary, with an AI self-critique pass — facts locked. Your master is not uploaded.">✦ Improve (quick)</button><button class="sm ghost" data-act="aiTailorJD" title="One AI pass over the whole résumé — summary + bullets rewritten toward this JD, grounded in your master; facts locked">✦ Tailor to JD</button><button class="sm ghost" data-act="aiPipeline" title="Three AI passes with your review in the middle: read the JD &amp; draft a plan (you approve it) → tailor to the plan → three-lens audit. Costs 3 AI actions; every truth guardrail stays on.">✦ Deep tailor (3-pass)</button><button class="sm ghost" data-act="aiAudit" title="Three AI reviewers in one pass — ATS, recruiter, hiring manager. Scores, missing hiring signals (marked supported-by-your-master or not), per-bullet fixes. Critique only — changes nothing.">🔬 Audit</button><button class="sm ghost" id="cmpBtn" data-act="cvCompare" title="Toggle — shows your parsed master beside the generated résumé so you can see exactly what changed. Collapses the ⌘ LaTeX Studio, which needs the same two columns.">⇆ vs master</button><button class="sm ghost" id="editBtn" data-act="edit" data-arg="resumeDoc" title="Edit any line in place; while editing, click a line for the ✦ AI edit popup">✎ Edit</button></div><div class="actionCluster"><button class="sm primary" data-act="downloadResume" title="Real vector PDF — clickable links, selectable text, no watermark">⬇ Download PDF</button><button class="sm ghost" data-act="copyDoc" data-arg="resumeDoc">Copy text</button><button class="sm ghost" id="texDlBtn" data-act="downloadTex" style="display:none" title="Downloads exactly what is in the ⌘ LaTeX Studio editor — compile it in Overleaf">⬇ Tailored .tex</button><button class="sm ghost" id="texCpBtn" data-act="copyTex" style="display:none" title="Copies exactly what is in the ⌘ LaTeX Studio editor">Copy LaTeX</button></div></div></div>
       <div class="hint" id="aiCvMsg" style="display:none;margin:0 0 8px"></div>
+      <div class="hint mono" id="pipeLog" style="display:none;margin:0 0 8px"></div>
+      <div class="box" id="planBox" style="display:none;margin:0 0 10px"></div>
       <div class="hint" id="cvPages" style="display:none;margin:0 0 8px"></div>
       <div class="hint" id="cvSumSrc" style="display:none;margin:0 0 8px"></div>
       <div class="hint" id="cvLoss" style="display:none;margin:0 0 8px"></div>
@@ -2030,6 +2032,26 @@ function metricsOf(cv){ cv=cv||{}; const rows=[],none=[];
   (cv.experience||[]).forEach(e=>(e.bullets||[]).forEach(bb=>eat(cleanSep(String(e.org||e.role||"Role")),bb)));
   (cv.projects||[]).forEach(pp=>(pp.bullets||[]).forEach(bb=>eat(cleanSep(String(pp.name||"Project")),bb)));
   return {rows,none}; }
+/* v13 language lint — deliberately mechanical (doubled words, double spaces): zero false authority,
+   zero AI, zero quota. Anything smarter belongs to the audit pass, which is opt-in and honest about cost. */
+function grammarLint(cv){ cv=cv||{}; const out=[]; const chk=(loc,s)=>{ const t=String(s||"");
+    const dw=t.match(/\b([A-Za-z]{2,})\s+\1\b/i); if(dw)out.push({loc,t:"doubled word “"+dw[1]+"”",s:t.slice(0,90)});
+    if(/ {2,}/.test(t))out.push({loc,t:"double space",s:t.slice(0,90)}); };
+  chk("Summary",cv.summary);
+  (cv.experience||[]).forEach(e=>(e.bullets||[]).forEach(bb=>chk(cleanSep(String(e.org||e.role||"Role")),bb)));
+  (cv.projects||[]).forEach(p=>(p.bullets||[]).forEach(bb=>chk(cleanSep(String(p.name||"Project")),bb)));
+  return out.slice(0,6); }
+/* v13 deterministic tailoring plan — the AI-off floor for the pipeline's plan step. Same shape as the
+   server's mode:"plan" clamp, built ONLY from data analyze() already computed — nothing inferred. */
+function detPlan(res){ if(!res)return null; const b=res.buckets||{},ev=(res.ev&&res.ev.rows)||[];
+  const evid=ev.filter(r=>r.verdict==="MATCHED"&&r.tier==="req").slice(0,8).map(r=>{ const h=(r.ev&&r.ev.hits&&r.ev.hits[0])||null; return {req:r.kw,id:"",quote:h?String(h.text).slice(0,120):""}; });
+  const gaps=(b.reqMiss||[]).slice(0,4).map(k=>{ const nm=(b.nearMiss||[]).find(x=>x.want===k); return {req:k,transfer:nm?nm.got:""}; });
+  const projects=((res.cv&&res.cv.projects)||[]).map((p,i)=>({name:p.name||("Project "+(i+1)),act:i<3?"lead":"trim",why:i<3?"JD-relevant (already reordered)":"lower JD relevance"})).slice(0,6);
+  return {read:(res.role?res.role+" — ":"")+"required: "+((b.reqHave||[]).concat(b.reqMiss||[]).slice(0,6).join(", ")||"none detected"),
+    problems:[],skills:{req:(b.reqHave||[]).concat(b.reqMiss||[]),pref:(b.prefHave||[]).concat(b.prefMiss||[]),nice:[],domain:[]},
+    evidence:evid,gaps:gaps,projects:projects,
+    angle:"Real title + exact tenure, leading with "+((b.reqHave||[]).slice(0,3).join(", ")||"your strongest real evidence")+".",
+    modify:[],keep:[]}; }
 /* résumé summaries are third-person fragments ("Brings proven strength in…") — flip the KNOWN deterministic
    openers to first person for the letter; unknown (AI/manual) sentences pass through untouched. */
 function firstPerson(s){ s=String(s||"").trim();
@@ -2249,7 +2271,9 @@ function renderIntel(){ const el=document.getElementById("cvIntel"),body=documen
   const tot=m.rows.length+m.none.length;
   if(tot)parts.push('<div class="hint" style="margin-top:8px"><b>Metric inventory</b> — '+m.rows.length+' of '+tot+' bullets carry a number'+(m.rows.length?' ('+Object.keys(cats).map(k=>cats[k]+" "+k).join(" · ")+')':'')+'.</div>');
   if(m.none.length)parts.push('<div class="hint" style="margin:4px 0"><b>'+m.none.length+(m.none.length>1?' bullets carry':' bullet carries')+' no number.</b> The real figure beats any adjective — add it with ✎ Edit, or leave the bullet as it is. Never estimate one:</div>'+m.none.slice(0,4).map(x=>'<div class="hint" style="margin:3px 0">• '+esc(x.loc)+': “'+esc(String(x.b).slice(0,110))+'…” <span style="opacity:.75">— what did it save, grow or cover?</span></div>').join(""));
-  const show=!!(d.length||m.none.length);
+  let g=[]; try{ g=grammarLint(CUR.cv); }catch(e){}
+  if(g.length)parts.push('<div class="hint" style="margin-top:8px"><b>Language check</b> — mechanical only; fix with ✎ Edit:</div>'+g.map(x=>'<div class="hint" style="margin:3px 0">• '+esc(x.loc)+': '+esc(x.t)+' — “'+esc(x.s)+'…”</div>').join(""));
+  const show=!!(d.length||m.none.length||g.length);
   el.style.display=show?"block":"none"; if(show)body.innerHTML=parts.join(""); }
 function renderCover(){ document.getElementById("clEmpty").style.display="none"; document.getElementById("clBody").style.display="block";
   const today=new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
@@ -3470,7 +3494,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           eMsg=(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow.":(st===404)?"AI backend isn't deployed yet — manual editing keeps working.":"AI is unreachable right now — try again in a moment."; }
         else d=r.data||{};
       }catch(e){ eMsg="AI is unreachable right now — try again in a moment."; } }
-    var viaOai=byokSettle(bk,d);
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d);
     _aiBusy=false;
     if(seq!==_aiSeq||_aiCtx!==c)return;   /* stale response: popup was closed or retargeted while awaiting */
     if(eMsg){ res.innerHTML=""; er.textContent=eMsg; er.style.display="block"; return; }
@@ -3548,32 +3572,34 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     d.addEventListener("input",function(){ if(_aiFab)_aiFab.style.display="none"; }); });
 
   /* ---- batch passes (résumé toolbar) — apply-all with one Undo; guarded when hand-editing ---- */
-  async function aiBulk(mode){
-    if(!CUR){ aiMsg("aiCvMsg","Run the analysis first."); return; }
+  async function aiBulk(mode,plan){
+    if(!CUR){ aiMsg("aiCvMsg","Run the analysis first."); return "err"; }
     var doc=document.getElementById("resumeDoc");
-    if(doc&&doc.dataset&&doc.dataset.dirty==="1"){ aiMsg("aiCvMsg","Finish manual editing first (✓ Done) — a batch AI pass would overwrite your changes."); return; }
+    if(doc&&doc.dataset&&doc.dataset.dirty==="1"){ aiMsg("aiCvMsg","Finish manual editing first (✓ Done) — a batch AI pass would overwrite your changes."); return "err"; }
     var run0=CUR, cv=CUR.cvBase||CUR.cv, bl=collectBullets(cv,mode==="tailor"?999:12);
     var body;
     if(mode==="review")body=Object.assign({mode:"review",critique:true,bullets:bl},aiGround(cv));
     else if(mode==="tailor")body=Object.assign({mode:"tailor",master:String((window.__masterText&&window.__masterText())||"").slice(0,12000),bullets:bl},aiGround(cv));
     else body=Object.assign({mode:"humanize",texts:[{id:"sum",text:cv.summary||""}].concat(bl.slice(0,7)).filter(function(t){return t.text;})},aiGround(cv));
+    /* v13: an approved tailoring plan rides along, trimmed to the fields the TAILOR_AGENT acts on */
+    if(mode==="tailor"&&plan){ try{ body.plan=JSON.stringify({read:plan.read,angle:plan.angle,gaps:plan.gaps,projects:plan.projects,modify:plan.modify,keep:plan.keep}).slice(0,1500); }catch(e){} }
     var bk=byokAttach(body);
     aiMsg("aiCvMsg",'<span class="spin"></span>'+(mode==="review"?"AI is enriching your bullets against this JD, then critiquing itself… (~8s)":mode==="tailor"?"AI is tailoring your whole résumé to this JD in one pass — summary + bullets, every fact locked…":"AI is rewording your résumé in a human voice — every fact and number stays…"));
     var d=null;
     if(window.__AI_FAKE){ d=window.__AI_FAKE; }
-    else{ if(!SB||!AUTH_USER){ aiMsg("aiCvMsg","Sign in to use AI editing."); return; }
+    else{ if(!SB||!AUTH_USER){ aiMsg("aiCvMsg","Sign in to use AI editing."); return "err"; }
       try{ var r=await SB.functions.invoke("ai",{body:body});
         if(r.error){ var st=r.error.context&&r.error.context.status;
-          aiMsg("aiCvMsg",(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow. Deterministic tailoring keeps working.":(st===404)?"AI backend isn't deployed yet — deterministic tailoring still has you covered.":"AI is unreachable right now — try again in a moment."); return; }
+          aiMsg("aiCvMsg",(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow. Deterministic tailoring keeps working.":(st===404)?"AI backend isn't deployed yet — deterministic tailoring still has you covered.":"AI is unreachable right now — try again in a moment."); return "err"; }
         d=r.data||{};
-      }catch(e){ aiMsg("aiCvMsg","AI is unreachable right now — try again in a moment."); return; } }
-    var viaOai=byokSettle(bk,d);
+      }catch(e){ aiMsg("aiCvMsg","AI is unreachable right now — try again in a moment."); return "err"; } }
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d);
     /* the await freed the event loop — re-check the world before touching anything */
-    if(CUR!==run0){ aiMsg("aiCvMsg","That AI pass expired — a new analysis ran while it was working. Nothing was changed."); return; }
+    if(CUR!==run0){ aiMsg("aiCvMsg","That AI pass expired — a new analysis ran while it was working. Nothing was changed."); return "err"; }
     var doc2=document.getElementById("resumeDoc");
-    if(doc2&&doc2.dataset&&doc2.dataset.dirty==="1"){ aiMsg("aiCvMsg","You started manual edits while AI was working — nothing was applied, so they stay safe."); return; }
-    if(mode!=="review"&&!window.__AI_FAKE&&(!d||d._v!==2)){ aiMsg("aiCvMsg","This AI pass needs the latest backend — re-paste the edge function in the Supabase dashboard, then retry."); return; }
-    if(mode==="tailor"&&!window.__AI_FAKE&&d._mode!=="tailor"){ aiMsg("aiCvMsg","✦ Tailor to JD needs the newest AI backend — re-paste the edge function in the Supabase dashboard, then retry."); return; }
+    if(doc2&&doc2.dataset&&doc2.dataset.dirty==="1"){ aiMsg("aiCvMsg","You started manual edits while AI was working — nothing was applied, so they stay safe."); return "err"; }
+    if(mode!=="review"&&!window.__AI_FAKE&&(!d||d._v!==2)){ aiMsg("aiCvMsg","This AI pass needs the latest backend — re-paste the edge function in the Supabase dashboard, then retry."); return "err"; }
+    if(mode==="tailor"&&!window.__AI_FAKE&&d._mode!=="tailor"){ aiMsg("aiCvMsg","✦ Tailor to JD needs the newest AI backend — re-paste the edge function in the Supabase dashboard, then retry."); return "err"; }
     var byId={}; bl.forEach(function(b){byId[b.id]=b.text;});
     var cand=(Array.isArray(d.rewrites)?d.rewrites:[]).filter(function(x){return x&&byId[x.id];});
     var rws=cand.map(function(x){return {id:x.id,text:deSlop(String(x.text||"").trim())};})
@@ -3585,7 +3611,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     var sumOK=!!(sumNew&&slopFree(sumNew,sc.src)&&validSummary(sc.src,sumNew,sc.years,sc.role,sc.realTitle));
     var sumWhy="",sumOld=String((CUR.cvBase&&CUR.cvBase.summary)||"");
     if(sumOK){ sumWhy=sumDowngrade(sumOld,sumNew); if(sumWhy)sumOK=false; }
-    if(!rws.length&&!sumOK){ aiMsg("aiCvMsg",sumWhy?("Nothing was applied. The AI summary was rejected because "+esc(sumWhy)+", and no bullet rewrite passed the guardrail — your résumé is unchanged."):cand.length?"The truthfulness guardrail rejected every suggestion (changed numbers or slop wording) — nothing was applied.":"AI didn't find anything to improve — your résumé already reads well for this JD."); return; }
+    if(!rws.length&&!sumOK){ aiMsg("aiCvMsg",sumWhy?("Nothing was applied. The AI summary was rejected because "+esc(sumWhy)+", and no bullet rewrite passed the guardrail — your résumé is unchanged."):cand.length?"The truthfulness guardrail rejected every suggestion (changed numbers or slop wording) — nothing was applied.":"AI didn't find anything to improve — your résumé already reads well for this JD."); return "none"; }
     AI_UNDO=JSON.stringify(CUR.cvBase); AI_UNDO_RUN=CUR;
     var changes=[];   /* {label,before,after} — captured BEFORE the write so the diff is real */
     rws.forEach(function(x){ var m=x.id.match(/^([ep])(\d+):(\d+)$/); if(!m)return;
@@ -3610,10 +3636,81 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     var sumNote=sumWhy?('<div class="aitip">Kept your existing summary — the AI version was not an improvement: '+esc(sumWhy)+'.</div>'):"";
     aiMsg("aiCvMsg",'✦ '+(mode==="tailor"?"Tailored to this JD — applied ":"Applied ")+rws.length+' bullet rewrite'+(rws.length===1?"":"s")+(sumOK?" + a stronger summary":"")+
       (cand.length>rws.length?' · guardrail rejected '+(cand.length-rws.length):'')+esc(byokNote(bk,viaOai,d))+
-      ' <button class="sm ghost" data-act="aiUndoAll">Undo</button>'+(mode==="tailor"?' <button class="sm ghost" data-act="aiAudit" title="Three-lens review of the result before you send it">🔬 Audit this</button>':'')+jdRead+sumNote+diff); }
+      ' <button class="sm ghost" data-act="aiUndoAll">Undo</button>'+(mode==="tailor"?' <button class="sm ghost" data-act="aiAudit" title="Three-lens review of the result before you send it">🔬 Audit this</button>':'')+jdRead+sumNote+diff); return "ok"; }
   window.aiImproveAll=function(){ aiBulk("review"); };
   window.aiHumanizeResume=function(){ aiBulk("humanize"); };
   window.aiTailorJD=function(){ aiBulk("tailor"); };
+
+  /* ---- v13 ✦ Deep tailor — the multi-pass pipeline: plan (1 action) → YOUR review → tailor (1) →
+     audit (1). Client-orchestrated: each pass is one edge-fn call; progress lines flip on REAL promise
+     settles (never timers); a failure mid-run degrades honestly and the deterministic result always
+     stands. The plan pause is §37 STEP 4 — nothing is generated until the user approves the read. ---- */
+  var LEFTK="apply_house_left_v1";   /* device-local mirror of the server's _left stamp — advisory only */
+  function noteLeft(d){ try{ if(d&&typeof d._left==="number")localStorage.setItem(LEFTK,JSON.stringify({day:new Date().toISOString().slice(0,10),left:d._left})); }catch(e){} }
+  function houseLeftGet(){ try{ var o=JSON.parse(localStorage.getItem(LEFTK)||"null"); return (o&&o.day===new Date().toISOString().slice(0,10)&&typeof o.left==="number")?o.left:null; }catch(e){ return null; } }
+  var PIPE=null, PLAN_CUR=null;
+  function pipePaint(){ var el=$("pipeLog"); if(!el)return; if(!PIPE){ el.style.display="none"; el.innerHTML=""; return; }
+    el.style.display="block";
+    el.innerHTML=PIPE.steps.map(function(s){ return '<div>'+(s.st==="run"?'<span class="spin"></span>':s.st==="ok"?"✓":s.st==="skip"?"⊘":s.st==="err"?"✗":"◇")+' '+esc(s.label)+(s.note?' <span style="opacity:.7">— '+esc(s.note)+'</span>':'')+'</div>'; }).join(""); }
+  function pipeStep(id,st,note){ if(!PIPE)return; var s=PIPE.steps.filter(function(x){return x.id===id;})[0]; if(s){ s.st=st; if(note!=null)s.note=note; } pipePaint(); }
+  window.aiPipeline=async function(){
+    if(!CUR){ aiMsg("aiCvMsg","Run the analysis first."); return; }
+    var doc=document.getElementById("resumeDoc");
+    if(doc&&doc.dataset&&doc.dataset.dirty==="1"){ aiMsg("aiCvMsg","Finish manual editing first (✓ Done) — the pipeline rewrites the document."); return; }
+    var left=houseLeftGet();
+    if(left!=null&&left<3&&!byokGet()&&!window.__AI_FAKE_PLAN){ if(!confirm("The full pipeline uses 3 AI actions (plan → tailor → audit) and you have about "+left+" left today. Run anyway?"))return; }
+    PIPE={run0:CUR,steps:[
+      {id:"det",label:"Deterministic engine — parse, scores, evidence",st:"ok",note:"instant · free · already done"},
+      {id:"plan",label:"Read the JD & draft the tailoring plan",st:"run",note:"1 AI action"},
+      {id:"gen",label:"Generate — tailor summary + bullets to the plan",st:"idle",note:"1 AI action, after your review"},
+      {id:"audit",label:"Recruiter simulation — three-lens audit",st:"idle",note:"1 AI action"}]};
+    pipePaint();
+    var run0=CUR, cv=CUR.cvBase||CUR.cv, bl=collectBullets(cv,999);
+    var body=Object.assign({mode:"plan",master:String((window.__masterText&&window.__masterText())||"").slice(0,8000),bullets:bl},aiGround(cv));
+    var bk=byokAttach(body), t0=Date.now(), d=null;
+    if(window.__AI_FAKE_PLAN){ d=window.__AI_FAKE_PLAN; }
+    else{ if(!SB||!AUTH_USER){ pipeStep("plan","err","sign in to use AI"); return; }
+      try{ var r=await SB.functions.invoke("ai",{body:body});
+        if(r.error){ var st=r.error.context&&r.error.context.status;
+          pipeStep("plan","err",(st===429)?"daily AI used up — the deterministic plan below stands":(st===404)?"backend not deployed":"AI unreachable");
+          planRender(detPlan(CUR),true); return; }
+        d=r.data||{};
+      }catch(e){ pipeStep("plan","err","AI unreachable"); planRender(detPlan(CUR),true); return; } }
+    var viaOai=byokSettle(bk,d); noteLeft(d);
+    if(CUR!==run0){ pipeStep("plan","err","expired — a new analysis ran"); PIPE=null; pipePaint(); return; }
+    if(!window.__AI_FAKE_PLAN&&(!d||d._v!==2||d._mode!=="plan")){ pipeStep("plan","err","needs the newest backend — re-paste the edge function; showing the deterministic plan"); planRender(detPlan(CUR),true); return; }
+    pipeStep("plan","ok",((Date.now()-t0)/1000).toFixed(1)+"s"+(d._model?" · "+d._model:"")+byokNote(bk,viaOai,d));
+    PLAN_CUR={plan:d,run0:run0};
+    planRender(d,false); };
+  function planRender(p,det){ var el=$("planBox"); if(!el)return; if(!p){ el.style.display="none"; return; }
+    if(det)PLAN_CUR=null;   /* a deterministic plan is a VIEW, not tailor input — analyze() already applied it */
+    var h='<h5>// Tailoring plan '+(det?'<span class="chip">deterministic — already applied by the engine</span>':'<span class="chip">✦ AI — awaiting your review</span>')+'</h5>';
+    if(p.read)h+='<div class="hint"><b>Read the JD as:</b> '+esc(p.read)+'</div>';
+    if(p.problems&&p.problems.length)h+='<div class="hint"><b>Hiring to solve:</b> '+p.problems.map(esc).join(" · ")+'</div>';
+    if(p.angle)h+='<div class="hint"><b>Summary angle:</b> '+esc(p.angle)+'</div>';
+    if(p.evidence&&p.evidence.length)h+='<div class="hint" style="margin-top:5px"><b>Strongest evidence:</b></div>'+p.evidence.slice(0,8).map(function(x){return '<div class="hint">• '+esc(x.req)+(x.quote?' — “'+esc(x.quote)+'”':'')+'</div>';}).join("");
+    if(p.gaps&&p.gaps.length)h+='<div class="hint" style="margin-top:5px"><b>Honest gaps:</b></div>'+p.gaps.map(function(x){return '<div class="hint">• '+esc(x.req)+(x.transfer?' <span style="opacity:.75">— transferable: '+esc(x.transfer)+'</span>':' <span style="opacity:.75">— no honest bridge; never invent it</span>')+'</div>';}).join("");
+    if(p.projects&&p.projects.length)h+='<div class="hint" style="margin-top:5px"><b>Projects:</b> '+p.projects.map(function(x){return esc(x.name)+" ("+esc(x.act)+")";}).join(" · ")+'</div>';
+    if(p.modify&&p.modify.length)h+='<div class="hint" style="margin-top:5px"><b>'+p.modify.length+' bullets picked for rewriting</b>'+(p.keep&&p.keep.length?' · '+p.keep.length+' already strong stay untouched':'')+'</div>';
+    h+='<div class="row" style="margin-top:8px"><button class="sm primary" data-act="planGen" title="Runs ✦ Tailor to JD'+(det?'':' with this plan')+' (1 AI action) — every truth guardrail stays on">✦ Generate'+(det?'':' with this plan')+' (1 AI action)</button><button class="sm ghost" data-act="planSkip">Dismiss</button></div>';
+    el.innerHTML=h; el.style.display="block"; }
+  window.planGen=async function(){ var el=$("planBox"); if(el){ el.style.display="none"; el.innerHTML=""; }
+    var plan=(PLAN_CUR&&PLAN_CUR.run0===CUR)?PLAN_CUR.plan:null;
+    if(PIPE)pipeStep("gen","run"); var t0=Date.now();
+    var st=await aiBulk("tailor",plan);
+    if(PIPE){
+      if(st==="ok")pipeStep("gen","ok",((Date.now()-t0)/1000).toFixed(1)+"s — see the changes below");
+      else if(st==="none")pipeStep("gen","ok","nothing passed the guardrail — document unchanged");
+      else pipeStep("gen","err","see the message below");
+      if(st==="ok"){ pipeStep("audit","run"); var t1=Date.now();
+        try{ await window.aiAudit(); pipeStep("audit","ok",((Date.now()-t1)/1000).toFixed(1)+"s — report below"); }
+        catch(e){ pipeStep("audit","err","audit failed"); } }
+      else pipeStep("audit","skip","skipped — nothing new to audit");
+      PIPE=null; }   /* steps stay painted as their final states; state is retired */
+    PLAN_CUR=null; };
+  window.planSkip=function(){ var el=$("planBox"); if(el){ el.style.display="none"; el.innerHTML=""; }
+    if(PIPE){ pipeStep("gen","skip","dismissed at review"); pipeStep("audit","skip",""); PIPE=null; }
+    PLAN_CUR=null; };
 
   /* ---- 🔬 Audit — three reviewer lenses in ONE pass; critique only, never touches the document ----
      Generate → Critique → Explain: scores per lens, missing signals marked supported / NOT-in-your-master
@@ -3635,7 +3732,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           aiMsg(W,(st===429)?"⏳ You have used today's AI actions — add your own free key in ⚙ AI, or try again tomorrow.":(st===404)?"AI backend is not deployed yet — the deterministic engine stands.":"AI is unreachable right now — try again in a moment."); return; }
         d=r.data||{};
       }catch(e){ aiMsg(W,"AI is unreachable right now — try again in a moment."); return; } }
-    var viaOai=byokSettle(bk,d);
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d);
     if(CUR!==run0){ aiMsg(W,"That audit expired — a new analysis ran while it was working."); return; }
     if(d._v!==2||d._mode!=="audit"){ aiMsg(W,"🔬 Audit needs the newest AI backend — re-paste the edge function in the Supabase dashboard, then retry."); return; }
     var sc=function(x){ return Math.max(0,Math.min(100,Math.round(+(((x||{}).score))||0))); };
@@ -3684,7 +3781,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           aiMsg("aiClMsg",(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow.":(st===404)?"AI backend isn't deployed yet — the deterministic letter stands.":"AI is unreachable right now — try again in a moment."); return; }
         d=r.data||{};
       }catch(e){ aiMsg("aiClMsg","AI is unreachable right now — try again in a moment."); return; } }
-    var viaOai=byokSettle(bk,d);
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d);
     /* the await freed the event loop — never write a Company-A letter into a Company-B analysis */
     if(CUR!==run0){ aiMsg("aiClMsg","That Humanize expired — a new analysis ran while it was working. Nothing was changed."); return; }
     var cd2=document.getElementById("coverDoc");
@@ -3874,6 +3971,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     aiKeysSave:function(){ window.aiKeysSave(); }, aiKeysClear:function(){ window.aiKeysClear(); },
     aiKeysProv:function(){ aiKeysProvUI(); }, aiKeysTest:function(){ window.aiKeysTest(); },
     aiAudit:function(){ if(window.aiAudit)window.aiAudit(); }, aiAuditKw:function(){ if(window.aiAudit)window.aiAudit("kw"); },
+    aiPipeline:function(){ if(window.aiPipeline)window.aiPipeline(); }, planGen:function(){ if(window.planGen)window.planGen(); }, planSkip:function(){ if(window.planSkip)window.planSkip(); },
   });
 
   renderForm();
