@@ -529,6 +529,12 @@
     #inJD{max-height:44svh}
     #pane-trk div[style*="overflow"]{-webkit-overflow-scrolling:touch}
   }
+  /* ===== v13 — four-score strip + evidence chips + bullet intelligence (tokens only, no literals) ===== */
+  .scstrip{display:flex;gap:10px;flex-wrap:wrap}
+  .scstrip .scorecard{flex:1 1 150px;min-width:0;padding:12px 14px}
+  .scstrip .score-big{font-size:30px}
+  .scstrip .sm{margin-top:7px;padding:3px 10px}
+  .kchip.evc{cursor:pointer}
   @media print{
     /* the page inverts by REPOINTING tokens — ~90% of chrome rules read them, so no per-rule print CSS */
     :root{--canvas:#fff;--soft:#fff;--cream:#fff;--cream-strong:#efefef;--coral-dis:#efefef;--well:#fff;--dark:#fff;--dark-el:#fff;--dark-soft:#fff;
@@ -550,7 +556,7 @@
     <div class="nlinks">
       <a role="button" tabindex="0" data-enter="tab" data-t="mr" data-act="tab" data-arg="mr">Master résumé</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="job" data-act="tab" data-arg="job">Job</a>
-      <a role="button" tabindex="0" data-enter="tab" data-t="kw" data-act="tab" data-arg="kw">ATS score</a>
+      <a role="button" tabindex="0" data-enter="tab" data-t="kw" data-act="tab" data-arg="kw">Scores</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="cv" data-act="tab" data-arg="cv">Résumé</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="cl" data-act="tab" data-arg="cl">Cover letter</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="out" data-act="tab" data-arg="out">Outreach</a>
@@ -670,8 +676,8 @@
 
   <!-- FIT -->
   <section class="step" id="pane-kw"><div class="wm reveal" aria-hidden="true">Verdict</div><div class="panel reveal">
-    <div class="seclabel">① · ATS Score</div>
-    <div id="kwEmpty" class="empty">Set your master (⓪), paste a JD (◆), hit <b>Run analysis</b>. Your <b>honest current score</b> shows here first.</div>
+    <div class="seclabel">① · Scores</div>
+    <div id="kwEmpty" class="empty">Set your master (⓪), paste a JD (◆), hit <b>Run analysis</b>. Your <b>honest scores</b> show here first — job match, ATS readiness, evidence coverage, recruiter readiness.</div>
     <div id="kwRun" style="display:none">
       <div class="box" style="margin-bottom:0">
         <h5><span>// Analysis in progress</span><span class="chip"><i class="dot"></i>Running</span></h5>
@@ -679,9 +685,19 @@
       </div>
     </div>
     <div id="kwBody" style="display:none">
-      <div class="row" style="gap:14px;align-items:stretch">
-        <div class="scorecard current"><div class="label">Original · current résumé</div><div class="score-big" id="scoreOrig">—</div><div class="meter"><i id="barOrig"></i></div></div>
-        <div class="scorecard projected"><div class="label">Projected · after tailoring</div><div class="score-big alt" id="scoreTail">—</div><div class="meter g"><i id="barTail"></i></div><div class="hint" id="scoreDelta" style="margin-top:4px"></div></div>
+      <!-- v13 four-score strip — every number deterministic, every number explainable. "ATS Score" is
+           deliberately gone: no employer ATS produces or exposes a universal score, so we don't pretend. -->
+      <div class="scstrip" id="scoreStrip">
+        <div class="scorecard sc4"><div class="label">Job match</div><div class="score-big" id="scMatch">—</div><button class="sm ghost" data-act="whyScore" data-arg="match" title="Résumé ↔ JD alignment — keywords, seniority, structure, placement, with knockouts">Why?</button></div>
+        <div class="scorecard sc4"><div class="label">ATS readiness</div><div class="score-big" id="scAts">—</div><button class="sm ghost" data-act="whyScore" data-arg="ats" title="Can software read this document? This JD plays no part in it.">Why?</button></div>
+        <div class="scorecard sc4"><div class="label">Evidence coverage</div><div class="score-big" id="scEv">—</div><button class="sm ghost" data-act="whyScore" data-arg="ev" title="How many of the JD's demands are backed by actual evidence in your résumé">Why?</button></div>
+        <div class="scorecard sc4"><div class="label">Recruiter readiness</div><div class="score-big" id="scRec">—</div><button class="sm ghost" data-act="whyScore" data-arg="rec" title="The 10-second human scan — metrics, clarity, progression, credibility">Why?</button></div>
+      </div>
+      <div class="hint" id="scoreDisc" style="margin-top:7px">These are <b>Apply Copilot scores</b> — computed in your browser from this JD and your résumé, and explainable line by line. No employer's ATS produces or exposes a universal score.</div>
+      <div class="box" id="whyBox" style="display:none;margin-top:9px"></div>
+      <div class="row" style="gap:14px;align-items:stretch;margin-top:11px">
+        <div class="scorecard current"><div class="label">Job match · your current résumé</div><div class="score-big" id="scoreOrig">—</div><div class="meter"><i id="barOrig"></i></div></div>
+        <div class="scorecard projected"><div class="label">Job match · after tailoring</div><div class="score-big alt" id="scoreTail">—</div><div class="meter g"><i id="barTail"></i></div><div class="hint" id="scoreDelta" style="margin-top:4px"></div></div>
       </div>
       <div class="hint" id="scoreNote" style="margin-top:9px"></div>
       <div id="koBox"></div>
@@ -690,6 +706,7 @@
       <div class="box"><h5>✓ Required — matched in your résumé</h5><div id="kwReqHave"></div></div>
       <div class="box"><h5>✗ Required — in the JD, missing from your résumé · add only if genuinely true</h5><div id="kwReqMiss"></div></div>
       <div class="box"><h5>＋ Preferred / nice-to-have</h5><div id="kwPref"></div></div>
+      <div class="box" id="evDetail" style="display:none"></div>
       <div class="box" id="recBox" style="display:none"><h5>// Tips to raise your score</h5><ol id="kwRecs" style="margin:0;padding-left:18px"></ol></div>
       <div class="hint" id="aiKwMsg" style="display:none;margin:8px 0 0"></div>
       <div class="hint" id="recNote" style="display:none;color:var(--acc);margin:6px 0">✓ Accepted keywords will be woven into your résumé when you view it.</div>
@@ -708,6 +725,10 @@
       <div class="hint" id="cvPages" style="display:none;margin:0 0 8px"></div>
       <div class="hint" id="cvSumSrc" style="display:none;margin:0 0 8px"></div>
       <div class="hint" id="cvLoss" style="display:none;margin:0 0 8px"></div>
+      <details class="box" id="cvIntel" style="display:none">
+        <summary style="cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)">⚖ Bullet intelligence — duplicates &amp; metric opportunities</summary>
+        <div id="cvIntelBody"></div>
+      </details>
       <div class="cvsplit" id="cvSplit">
       <details class="box" id="texStudio" style="display:none">
         <summary style="cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)">⌘ LaTeX Studio — edit &amp; compile your tailored .tex</summary>
@@ -817,6 +838,7 @@ window.__act({
   mView:function(el){ setMasterView(el.dataset.arg); },
   texAi:function(el){ if(window.__texAiOpen)window.__texAiOpen(el); },
   texRegen:function(){ texRegen(); }, texOverleaf:function(){ openOverleaf(); },
+  whyScore:function(el){ whyScore(el.dataset.arg); }, evShow:function(el){ evShow(el.dataset.kw); },
 });
 /* ===== shared refinement helpers (name casing · URL safety · company/domain · cover sanitize) ===== */
 function capWord(w){ return w?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():w; }
@@ -1670,6 +1692,9 @@ function candidateYears(exp){ const iv=[]; (exp||[]).forEach(e=>{ const p=String
 /* ===== scoring (deterministic, defensible, non-inflated) ===== */
 function zoneHits(labels,zone){ const z=" "+(zone||"").toLowerCase()+" "; if(!labels.length)return 1; let n=0;
   labels.forEach(l=>{ const syns=synsFor(l); if(syns.some(x=>synHas(x,z))||wb(l.toLowerCase().split(/[ /]/)[0],z))n++; }); return n/labels.length; }
+/* Job-match weights, extracted so they are tunable at ONE site (v13). Sum = 1. Retuning them is an
+   owner decision — they were validated against the fixture corpus; never let a UI slider touch them. */
+const MATCH_W={kw:0.50,sen:0.30,struct:0.10,zone:0.10};
 function scoreArrangement(buckets,need,have,structure,zone){
   const reqTot=buckets.reqHave.length+buckets.reqMiss.length, prefTot=buckets.prefHave.length+buckets.prefMiss.length;
   const reqCov=reqTot?buckets.reqHave.length/reqTot:1, prefCov=prefTot?buckets.prefHave.length/prefTot:1;
@@ -1678,7 +1703,7 @@ function scoreArrangement(buckets,need,have,structure,zone){
   let rankFit=1; if(need.rank>=0&&have.rank>=0){ const gap=need.rank-have.rank; rankFit=gap<=0?1:gap===1?.85:gap===2?.6:gap===3?.35:.15; }
   const seniorityFit=Math.min(yrsFit,rankFit);
   const positional=zoneHits(buckets.reqHave.concat(buckets.prefHave),zone);
-  let score=100*(0.50*kwScore+0.30*seniorityFit+0.10*structure+0.10*positional);
+  let score=100*(MATCH_W.kw*kwScore+MATCH_W.sen*seniorityFit+MATCH_W.struct*structure+MATCH_W.zone*positional);
   const ko=[]; if(need.years&&have.years<need.years*0.5){score*=0.40;ko.push("years");}
   if(need.rank>=0&&have.rank>=0&&(need.rank-have.rank)>=3){score*=0.45;ko.push("seniority");}
   if(reqTot&&reqCov<0.34){score*=0.6;ko.push("core-skills");}
@@ -1820,7 +1845,9 @@ function analyze(company,role,jd){ const parsed=parseResume(masterText()); if(!p
   /* flags are advisory — a throw here must never take down the analysis (run() calls this inside a
      setTimeout, where an exception would kill the staged animation with no error surfaced) */
   let flags=[]; try{ flags=detFlags(parsed,need,have,buckets); }catch(e){ flags=[]; }
-  return {company,role,cv,parsed,buckets,need,have,orig,tail,recs:detRecs(buckets),flags:flags,cover:detCover(company,role,cv,buckets)}; }   /* v6: `parsed` powers the content-loss ribbon */
+  /* v13 four-score strip + evidence map — advisory scorers, same defensive posture as the flags */
+  let atsr=null,recr=null,ev=null; try{ atsr=atsReadiness(parsed,masterText()); recr=recReadiness(parsed,flags); ev=evidenceMap(buckets,jd,cv); }catch(e){}
+  return {company,role,cv,parsed,buckets,need,have,orig,tail,recs:detRecs(buckets),flags:flags,atsr,recr,ev,cover:detCover(company,role,cv,buckets)}; }   /* v6: `parsed` powers the content-loss ribbon */
 /* ===== red flags — what a hiring manager spots in the first ten seconds (deterministic) =====
    Every flag is computed from data the app has ALREADY parsed or scored: the dates the résumé itself
    states, its own bullet/digit counts, and the JD's own demands. Nothing is inferred about the person
@@ -1907,6 +1934,102 @@ function detRecs(b){ const r=[];
   r.push({t:"Add numbers (%, ₹/$, time, volume) to bullets that don't have them — fix inline with ✎ Edit."});
   r.push({t:"Mirror the JD's exact tool/skill names, and list each skill once in Skills and again inside a bullet."});
   return r; }
+/* ===== v13 — the four-score strip (all deterministic; AI never touches these numbers) =====
+   "ATS Score" is gone as a name: no employer ATS exposes a universal score, so each number now says
+   what it actually measures. Job match = scoreArrangement, mechanics untouched. The scorers below are
+   pure functions over data analyze() already produces; atsReadiness is JD-INDEPENDENT by construction
+   (same master, same score, any job — [32] pins it) and nothing here ever mutates its input. */
+function atsReadiness(p,text){ p=p||{}; text=String(text||""); const C=[],add=(k,label,v,fix)=>C.push({k,label,v:clamp(v,0,1),fix});
+  const exp=(p.experience||[]),bl=[].concat.apply([],exp.map(e=>e.bullets||[]).concat((p.projects||[]).map(x=>x.bullets||[])));
+  const keep=serialize(p).replace(/\s+/g," ").length,rawn=text.replace(/\s+/g," ").length;
+  add("extract","Text extraction & retention",rawn?Math.min(1,(keep/rawn)/0.55):0,"Parts of the document didn't survive parsing — check ⓪ → 🔍 What an ATS sees and simplify the layout (no tables, columns or graphics).");
+  add("heads","Standard sections found",[p.summary,(p.skills||[]).length,exp.length,(p.education||[]).length].filter(Boolean).length/4,"Use conventional headings — Summary, Skills, Experience, Education — so parsers can anchor each section.");
+  const dated=exp.map(roleSpan).filter(Boolean); let chron=1; for(let i=1;i<dated.length;i++)if(dated[i][0]>dated[i-1][0]){chron=0;break;}
+  add("chron","Chronological order",exp.length<2?1:chron,"List roles newest-first — parsers and recruiters both assume reverse-chronological order.");
+  add("contact","Contact information",((p.name?1:0)+(p.email?1:0)+((p.phone||p.linkedin)?1:0))/3,"Put name, email and phone/LinkedIn on the first lines — a parser that can't find contacts drops the application.");
+  add("roles","Role · company · dates parse",exp.length?exp.filter(e=>e.role&&e.org&&String(e.dates||"").trim()).length/exp.length:1,"Every role needs a title, an organisation and a Month Year – Month Year range on one clear line.");
+  const lk=[p.linkedin,p.github,p.website].filter(Boolean);
+  add("links","Hyperlink safety",lk.length?lk.filter(u=>!!safeUrl(u)).length/lk.length:1,"Use full https:// URLs for LinkedIn/GitHub — malformed links break parsers and humans alike.");
+  add("fmt","Formatting simplicity",bl.length?1-bl.filter(b=>/[─-▟]|[●○◦▪]|_{3,}|\|{2,}/.test(b)).length/bl.length:1,"Decorative glyphs, rating bars and multi-column artifacts confuse extraction — keep the source file plain.");
+  add("bullets","Bullet consistency",bl.length?bl.filter(b=>{const w=wn(b);return w>=6&&w<=40;}).length/bl.length:0.6,"Aim for 6–40-word bullets — fragments and paragraphs both parse (and read) badly.");
+  add("layout","Layout sanity",(exp.length?0.5:0)+((p.skills||[]).length?0.3:0)+(bl.length?0.2:0),"A résumé needs Experience, Skills and real bullets — a hole here usually means the layout hid content from the parser.");
+  const W={extract:0.25,heads:0.15,chron:0.10,contact:0.10,roles:0.10,links:0.10,fmt:0.10,bullets:0.05,layout:0.05};
+  const why=C.slice().sort((a,b)=>a.v-b.v).filter(c=>c.v<0.999).slice(0,5).map(c=>({t:c.label+" — "+Math.round(c.v*100)+"%",f:c.fix}));
+  return {score:Math.round(clamp(100*C.reduce((s,c)=>s+(W[c.k]||0)*c.v,0),0,99)),checks:C,why}; }
+function recReadiness(p,flags){ p=p||{}; const exp=(p.experience||[]),bl=[].concat.apply([],exp.map(e=>e.bullets||[]).concat((p.projects||[]).map(x=>x.bullets||[])));
+  let s=55; const why=[];
+  const md=bl.length?bl.filter(b=>/\d/.test(b)).length/bl.length:0; s+=Math.round(12*md);
+  if(md<0.5)why.push({t:"Only "+Math.round(md*100)+"% of bullets carry a number",f:"Add the real %, count or time saved to your strongest bullets — numbers are what a ten-second scan anchors on."});
+  const sw=wcount(p.summary||"");
+  if(p.summary&&sw<200)s+=8; else why.push({t:p.summary?"Summary runs past 200 words":"No summary at the top",f:p.summary?"Trim it — the top third gets ten seconds, not two minutes.":"The generated résumé writes one from your own material — send that version."});
+  const longB=bl.filter(b=>wn(b)>40).length;
+  if(!longB)s+=8; else why.push({t:longB+" bullet"+(longB>1?"s run":" runs")+" past 40 words",f:"Long bullets get skipped whole — ② already splits them; check ⇆ vs master."});
+  const ranked=exp.map(e=>({sp:roleSpan(e),r:rankOf(e.role||"")})).filter(x=>x.sp&&x.r>=0).sort((a,b)=>a.sp[0]-b.sp[0]);
+  let prog=1; for(let i=1;i<ranked.length;i++)if(ranked[i].r<ranked[i-1].r){prog=0;break;}
+  if(ranked.length>=2&&prog)s+=8; else if(ranked.length>=2)why.push({t:"Title progression reads flat or downward",f:"Surface the growth inside the bullets — scope, ownership, team size — where the titles don't show it."});
+  if(exp.length&&exp.every(e=>String(e.dates||"").trim()))s+=9; else why.push({t:"Roles without dates",f:"Undated roles read as something being hidden — add Month Year ranges in your source file."});
+  let pen=0; (flags||[]).forEach(f=>{pen+=f.s>=7?8:4;}); s-=Math.min(30,pen);
+  (flags||[]).slice(0,2).forEach(f=>{ if(why.length<5)why.push({t:f.t,f:f.f}); });
+  return {score:Math.round(clamp(s,5,95)),why:why.slice(0,5)}; }
+/* ===== v13 — evidence coverage: which of the JD's demands are backed by ACTUAL résumé evidence =====
+   Verdicts: MATCHED = the term shows up in a bullet / project tech / the summary (proven in use) ·
+   PARTIAL = listed in Skills only, or the résumé owns a sibling tool (nearMiss, valued 0.35 — an ATS
+   literal scan still fails it) · MISSING = nothing. Weighted by tier (required 1.0 / preferred 0.4)
+   × JD repetition (×1.25 at 2 hits, ×1.5 at 3+) so "don't treat all keywords equally" is structural.
+   Pure functions — never mutate buckets/cv; verdicts come from bucketSkills, never overwritten. */
+function kwFreq(label,J){ const syns=(synsFor(label)||[]).concat([String(label).toLowerCase()]);
+  for(const x of syns){ if(!x)continue; const q=String(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    try{ const m=String(J||"").match(new RegExp("(?:^|[^a-z0-9+#])"+q,"gi")); if(m&&m.length)return m.length; }catch(e){} }
+  return 0; }
+function kwWeight(label,tier,J){ const f=kwFreq(label,J); return (tier==="req"?1:0.4)*(f>=3?1.5:f===2?1.25:1); }
+function evidenceFor(label,jd,cv){ cv=cv||{}; const src=String(jd||""),J=" "+src.toLowerCase()+" ";
+  const syns=(synsFor(label)||[]).concat([String(label).toLowerCase()]).filter(Boolean);
+  let q=""; for(const x of syns){ const h=synFind(x,J); if(h){ const i=Math.max(0,h.i-1);
+    const a=Math.max(src.lastIndexOf(".",Math.max(0,i-1)),src.lastIndexOf("\n",Math.max(0,i-1)))+1;
+    let b=src.slice(i).search(/[.\n]/); b=b<0?src.length:i+b;
+    q=tidy(src.slice(a,Math.min(b+1,a+260))); break; } }
+  const has=s=>{ const hay=" "+String(s||"").toLowerCase()+" "; return syns.some(x=>synHas(x,hay)); };
+  const hits=[];
+  if(has(cv.summary))hits.push({loc:"Summary",text:tidy(String(cv.summary||"")).slice(0,160)});
+  (cv.skills||[]).forEach(g=>{ (g.items||[]).forEach(it=>{ if(hits.length<4&&has(it))hits.push({loc:"Skills · "+cleanSep(String(g.group||"Skills")),text:tidy(String(it))}); }); });
+  (cv.experience||[]).forEach(e=>{ (e.bullets||[]).forEach((bb,j)=>{ if(hits.length<4&&has(bb))hits.push({loc:cleanSep(String(e.org||e.role||"Role"))+" · bullet "+(j+1),text:tidy(String(bb)).slice(0,180)}); }); });
+  (cv.projects||[]).forEach(pj=>{ if(hits.length<4&&has(pj.tech))hits.push({loc:cleanSep(String(pj.name||"Project"))+" · tech",text:tidy(String(pj.tech)).slice(0,120)});
+    (pj.bullets||[]).forEach((bb,j)=>{ if(hits.length<4&&has(bb))hits.push({loc:cleanSep(String(pj.name||"Project"))+" · bullet "+(j+1),text:tidy(String(bb)).slice(0,180)}); }); });
+  return {q,hits}; }
+function evidenceMap(buckets,jd,cv){ buckets=buckets||{}; const J=" "+String(jd||"").toLowerCase()+" ",rows=[];
+  const push=(kw,tier,have)=>{ const w=kwWeight(kw,tier,J),ev=evidenceFor(kw,jd,cv);
+    if(have){ const strong=ev.hits.some(h=>/bullet|tech|Summary/.test(h.loc));
+      rows.push({kw,tier,verdict:strong?"MATCHED":"PARTIAL",v:strong?1:0.5,w,note:strong?"":"listed in Skills, but no bullet shows it in use — weave it into a real bullet if you can",ev}); }
+    else{ const nm=(buckets.nearMiss||[]).find(x=>x.want===kw);
+      rows.push({kw,tier,verdict:nm?"PARTIAL":"MISSING",v:nm?0.35:0,w,note:nm?"closest real evidence: "+nm.got+" — a keyword scan still looks for the exact word":"no supporting evidence in your résumé — add it only if genuinely true",ev}); } };
+  (buckets.reqHave||[]).forEach(k=>push(k,"req",true)); (buckets.prefHave||[]).forEach(k=>push(k,"pref",true));
+  (buckets.reqMiss||[]).forEach(k=>push(k,"req",false)); (buckets.prefMiss||[]).forEach(k=>push(k,"pref",false));
+  const tw=rows.reduce((s,r)=>s+r.w,0);
+  return {score:tw?Math.round(clamp(100*rows.reduce((s,r)=>s+r.w*r.v,0)/tw,0,99)):0,rows}; }
+/* ===== v13 — bullet intelligence: semantic near-duplicates + the metric inventory =====
+   ADVISORY ONLY. These read the generated cv and never write it — normBullets (inside analyze) stays
+   the only bullet mutator, and no placeholder text ever enters the document ([35] pins both). */
+const BQ_TAGS=[["impact",/[%₹$€]|\b(revenue|growth|reduc|sav(?:ed|ing)|improv|increas|decreas|uplift|conversion)\b/i],
+  ["scale",/\b\d[\d,.]*\s*(?:\+|k|m|million|lakh|crore)?\s*(?:records?|rows?|users?|customers?|clients?|datasets?|sources?|channels?|metrics?|dashboards?|reports?|markets?|transactions?|requests?|stakeholders?)\b/i],
+  ["ownership",/\b(led|owned|drove|managed|headed|initiated|founded|directed)\b/i],
+  ["quality",/\b(accura|validat|quality|error|consisten|integrity|test(?:ed|ing)?|audit)\b/i],
+  ["influence",/\b(stakeholders?|present(?:ed|ations?)?|collaborat|partner(?:ed|ing)?|cross[- ]functional|communicat|advis)\b/i],
+  ["technical",/\b(built|developed|engineered|implemented|designed|automated|coded|deployed|architected|migrated)\b/i]];
+function bulletQ(bb){ for(const [k,re] of BQ_TAGS)if(re.test(bb))return k; return "general"; }
+function bulletToks(bb){ return new Set((String(bb||"").toLowerCase().match(/[a-z][a-z+#.]{2,}/g)||[]).filter(x=>!SKILL_STOP.has(x))); }
+function dedupFlags(cv){ cv=cv||{}; const all=[];
+  (cv.experience||[]).forEach(e=>(e.bullets||[]).forEach(bb=>all.push({loc:cleanSep(String(e.org||e.role||"Role")),b:bb,q:bulletQ(bb),tk:bulletToks(bb)})));
+  (cv.projects||[]).forEach(pp=>(pp.bullets||[]).forEach(bb=>all.push({loc:cleanSep(String(pp.name||"Project")),b:bb,q:bulletQ(bb),tk:bulletToks(bb)})));
+  const out=[];
+  for(let i=0;i<all.length&&out.length<6;i++)for(let j=i+1;j<all.length&&out.length<6;j++){ const A=all[i],B=all[j]; if(A.tk.size<3||B.tk.size<3)continue;
+    let inter=0; A.tk.forEach(t=>{if(B.tk.has(t))inter++;}); const jac=inter/(A.tk.size+B.tk.size-inter);
+    if(jac>=0.6)out.push({a:A,b:B,jac,same:A.q===B.q}); }
+  return out; }
+function metricsOf(cv){ cv=cv||{}; const rows=[],none=[];
+  const eat=(loc,bb)=>{ if(/\d/.test(bb)){ rows.push({loc,b:bb,cat:/%|₹|\$|€|revenue|conversion|uplift/i.test(bb)?"impact":/hour|hr\b|day|week|minute|faster|turnaround|cycle time/i.test(bb)?"efficiency":/\b(led|owned|managed|team of)\b/i.test(bb)?"ownership":"scale"}); } else none.push({loc,b:bb}); };
+  (cv.experience||[]).forEach(e=>(e.bullets||[]).forEach(bb=>eat(cleanSep(String(e.org||e.role||"Role")),bb)));
+  (cv.projects||[]).forEach(pp=>(pp.bullets||[]).forEach(bb=>eat(cleanSep(String(pp.name||"Project")),bb)));
+  return {rows,none}; }
 /* résumé summaries are third-person fragments ("Brings proven strength in…") — flip the KNOWN deterministic
    openers to first person for the letter; unknown (AI/manual) sentences pass through untouched. */
 function firstPerson(s){ s=String(s||"").trim();
@@ -1928,14 +2051,24 @@ function detCover(c,r,cv,bk){ cv=cv||{};
   const top=skills.slice(0,4);
   const skillPhrase=top.length?(top.length>1?top.slice(0,-1).join(", ")+", and "+top[top.length-1]:top[0]):"";
   const allB=[].concat.apply([],(cv.experience||[]).map(e=>e.bullets||[]).concat((cv.projects||[]).map(p=>p.bullets||[])));
-  const quant=(allB.filter(b=>/\d/.test(b)).sort((a,b)=>b.length-a.length)[0])||allB[0]||"";
+  /* v13: the proof bullet is picked by JD-relevance (reqHave/prefHave term hits) THEN by length — the
+     most relevant quantified line beats the merely longest one */
+  const bkTerms=bk?(bk.reqHave||[]).concat(bk.prefHave||[]):[];
+  const relOf=s=>{ const hay=" "+String(s||"").toLowerCase()+" "; return bkTerms.filter(t=>synHas(String(t).toLowerCase(),hay)).length; };
+  const quant=(allB.filter(b=>/\d/.test(b)).sort((a,b)=>relOf(b)-relOf(a)||b.length-a.length)[0])||allB[0]||"";
   const proj=(cv.projects||[])[0]||null;
 
   /* gold-standard shape (the owner's proven ChatGPT letter): "Application for <role>" headline ·
      "Dear Hiring Manager," · intro · evidence · projects · why-THIS-company in the JD's own keywords · close.
      Every claim still comes only from parsed candidate data + the JD buckets — nothing invented. */
   const head=rt?("Application for the "+rt+" position"+(hasCo?" at "+company:"")+"\n\n"):"";
-  const p1="Dear Hiring Manager,\n\nI'm writing to apply for "+(rt?"the "+rt+" position":"this position")+(hasCo?" at "+company:"")+". I'm "+(realTitle?"a "+realTitle:"a professional")+(org?" at "+org:"")+(yrs?" with "+yrs+"experience":"")+", and the work this role centers on is the work I do every day"+(skillPhrase?", most of all "+skillPhrase:"")+".";
+  /* v13 opener — company + exact role + the specific reason, in the JD's own keyword language (only
+     terms the candidate GENUINELY covers: reqHave/prefHave). The stock "I'm writing to apply" is gone;
+     the old why-this-company paragraph is folded in here so the letter says it once, up front. */
+  const kws=(bk?(bk.reqHave||[]).concat(bk.prefHave||[]):[]).slice(0,3);
+  const kwPhrase=kws.length?(kws.length>1?kws.slice(0,-1).join(", ")+" and "+kws[kws.length-1]:kws[0]):"";
+  const focus=kwPhrase||skillPhrase;
+  const p1="Dear Hiring Manager,\n\n"+(rt?"The "+rt+" role"+(hasCo?" at "+company:""):"This role"+(hasCo?" at "+company:""))+(focus?" centers on "+focus+" — that is the work I do every day":" asks for the work I do every day")+(realTitle?" as a "+realTitle:"")+(org?" at "+org:"")+(yrs?", with "+yrs+"experience behind it":"")+".";
 
   /* p2 mirrors the candidate's CURRENT summary (minus the identity/objective sentences p1 already covers),
      so summary tweaks — accepted tips, AI rewrites, manual edits — flow straight into the letter.
@@ -1953,11 +2086,11 @@ function detCover(c,r,cv,bk){ cv=cv||{};
     ? "\n\nOutside my day-to-day role I also built "+proj.name+(proj.tech?", using "+proj.tech:"")+", which meant owning a problem end to end — from the first idea through to something that actually works. I like taking that kind of full responsibility, and I ramp quickly when a new tool or domain is involved."
     : "\n\nI tend to take full ownership of a problem end to end and ramp quickly on new tools and domains, which lets me start contributing early instead of after a long spin-up.";
 
-  /* why-THIS-company, in the JD's own keyword language — only skills the candidate GENUINELY has (reqHave/prefHave) */
-  const kws=(bk?(bk.reqHave||[]).concat(bk.prefHave||[]):[]).slice(0,3);
-  const pWhy="\n\n"+(kws.length
-    ?"What draws me to "+(hasCo?company:"this role")+" is its focus on "+(kws.length>1?kws.slice(0,-1).join(", ")+" and "+kws[kws.length-1]:kws[0])+" — exactly the work I enjoy most, and the area where I can contribute from day one."
-    :"What draws me to "+(hasCo?company:"this role")+" is the chance to do this kind of work where it directly shapes decisions, and to grow with the problems the team owns.");
+  /* v13 honest-gap paragraph — emitted ONLY when the résumé genuinely lacks a required tool AND owns a
+     sibling of it (nearMiss = transferable evidence that actually exists). No gap, or no honest bridge
+     → no paragraph. It never introduces a digit and never claims familiarity it can't show. */
+  const gapNm=(bk&&bk.nearMiss&&bk.nearMiss[0])||null;
+  const pGap=gapNm?"\n\nI'll be direct about one gap: "+gapNm.want+" isn't on my résumé yet. The closest I've worked with is "+gapNm.got+" — the underlying concepts transfer directly.":"";
   const p4="\n\nI'd welcome the chance to talk through how I could help "+(hasCo?company:"your team")+" and where I'd add the most value. Thank you for your time and consideration.";
 
   const contactLines=[[cv.phone,cv.email].filter(Boolean).join(" · "),
@@ -1965,7 +2098,12 @@ function detCover(c,r,cv,bk){ cv=cv||{};
   /* signature/contact block is built from REAL parsed fields — NOT run through sanitizeCover, so emails/URLs
      with "_"/"#" and real names like "Nan"/"Null" are never corrupted. Only the prose (p1-p4) is scrubbed. */
   const sig=["Best regards,",nm].filter(Boolean).concat(contactLines).join("\n");
-  return sanitizeCover(head+p1+p2+p3+pWhy+p4)+"\n\n"+sig; }
+  /* v13 word budget — 150–250 prose words (headline + signature excluded). Over → drop the project
+     paragraph, then trim the summary mirror to one sentence. Under → left alone: padding is inventing. */
+  let parts=[p1,p2,p3,pGap,p4]; const wsum=a=>a.reduce((s,x)=>s+wcount(x),0);
+  if(wsum(parts)>250)parts=[p1,p2,pGap,p4];
+  if(wsum(parts)>250&&sumBits.length>1)parts=[p1,"\n\n"+(sumBits.slice(0,1).map(firstPerson).join(" ").trim())+evid,pGap,p4];
+  return sanitizeCover(head+parts.join(""))+"\n\n"+sig; }
 
 /* ===== generate (staged) ===== */
 let CUR=null;
@@ -2097,7 +2235,22 @@ function renderResume(){ document.getElementById("cvEmpty").style.display="none"
     if(L){ lossEl.style.display="block"; const kp=fitGet()==="keep";
       lossEl.innerHTML="⚠ "+L.shown+" of "+L.from+" parsed bullets reach the PDF under this fit — at least "+L.lost+" trimmed. "+(kp?"This is already the widest fit, so the rest were cut by the per-role / per-project caps — they are still in your master.":"Switch Fit to “keep everything” to stop page-fit trimming.")+" Check <a data-act=\"tab\" data-arg=\"mr\" style=\"cursor:pointer;text-decoration:underline\">what an ATS sees ↑</a>."; }
     else lossEl.style.display="none"; }
+  renderIntel();   /* v13 ⚖ bullet intelligence — advisory, next to the doc it talks about */
   if(window.__texStudioSync)window.__texStudioSync(); }
+/* ===== v13 ⚖ bullet intelligence panel — near-duplicates + metric inventory. Read-only: it renders
+   findings from dedupFlags/metricsOf and routes every fix through ✎ Edit; nothing is auto-deleted and
+   no placeholder text ever enters the document. Hidden entirely when there is nothing to say. ===== */
+function renderIntel(){ const el=document.getElementById("cvIntel"),body=document.getElementById("cvIntelBody"); if(!el||!body)return;
+  if(!CUR||!CUR.cv){ el.style.display="none"; return; }
+  let d=[],m={rows:[],none:[]}; try{ d=dedupFlags(CUR.cv); m=metricsOf(CUR.cv); }catch(e){}
+  const parts=[];
+  if(d.length)parts.push('<div class="hint" style="margin-top:8px"><b>Near-duplicate bullets</b> — every bullet should answer a different recruiter question:</div>'+d.map(x=>'<div class="hint" style="margin:4px 0">• '+esc(x.a.loc)+': “'+esc(String(x.a.b).slice(0,90))+'…” and '+esc(x.b.loc)+': “'+esc(String(x.b.b).slice(0,90))+'…” read '+Math.round(x.jac*100)+'% alike'+(x.same?' and both answer “'+esc(x.a.q)+'”':'')+' — make one about scale, the other about outcome (✎ Edit).</div>').join(""));
+  const cats={}; m.rows.forEach(r=>{ cats[r.cat]=(cats[r.cat]||0)+1; });
+  const tot=m.rows.length+m.none.length;
+  if(tot)parts.push('<div class="hint" style="margin-top:8px"><b>Metric inventory</b> — '+m.rows.length+' of '+tot+' bullets carry a number'+(m.rows.length?' ('+Object.keys(cats).map(k=>cats[k]+" "+k).join(" · ")+')':'')+'.</div>');
+  if(m.none.length)parts.push('<div class="hint" style="margin:4px 0"><b>'+m.none.length+(m.none.length>1?' bullets carry':' bullet carries')+' no number.</b> The real figure beats any adjective — add it with ✎ Edit, or leave the bullet as it is. Never estimate one:</div>'+m.none.slice(0,4).map(x=>'<div class="hint" style="margin:3px 0">• '+esc(x.loc)+': “'+esc(String(x.b).slice(0,110))+'…” <span style="opacity:.75">— what did it save, grow or cover?</span></div>').join(""));
+  const show=!!(d.length||m.none.length);
+  el.style.display=show?"block":"none"; if(show)body.innerHTML=parts.join(""); }
 function renderCover(){ document.getElementById("clEmpty").style.display="none"; document.getElementById("clBody").style.display="block";
   const today=new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
   const d=document.getElementById("coverDoc"); let ch='<p>'+esc(today)+'</p><p>'+esc(CUR.cover).replace(/\n+/g,"</p><p>")+'</p>';
@@ -2105,6 +2258,12 @@ function renderCover(){ document.getElementById("clEmpty").style.display="none";
   d.innerHTML=ch; d.contentEditable="false"; d.classList.remove("edit"); d.dataset.dirty=""; const b=document.getElementById("editBtnCl"); if(b)b.textContent="✎ Edit"; }
 function bar(lab,v){ return '<div class="brow"><div class="lab"><span>'+lab+'</span><span>'+Math.round(v*100)+'%</span></div><div class="meter"><i style="width:'+Math.round(v*100)+'%"></i></div></div>'; }
 function renderKW(){ const o=CUR.orig,t=CUR.tail,b=CUR.buckets;
+  /* v13 four-score strip — Job match mirrors the projected card; the other three are analyze()'s
+     advisory scorers (null on a degraded run → an honest em-dash, never a made-up number) */
+  const s4=(id,v)=>{ const el=document.getElementById(id); if(el)el.textContent=(v==null?"—":v); };
+  s4("scMatch",t.score); s4("scAts",CUR.atsr&&CUR.atsr.score); s4("scEv",CUR.ev&&CUR.ev.score); s4("scRec",CUR.recr&&CUR.recr.score);
+  const wb0=document.getElementById("whyBox"); if(wb0){ wb0.style.display="none"; wb0.dataset.w=""; }
+  const ed0=document.getElementById("evDetail"); if(ed0){ ed0.style.display="none"; ed0.dataset.kw=""; }
   document.getElementById("scoreOrig").textContent=o.score; document.getElementById("scoreTail").textContent=t.score;
   setTimeout(()=>{document.getElementById("barOrig").style.width=o.score+"%";document.getElementById("barTail").style.width=t.score+"%";},60);
   const d=t.score-o.score; document.getElementById("scoreDelta").innerHTML=d>0?('▲ +'+d+' from surfacing your matched keywords'):'Same keywords — tailoring reorders for impact';
@@ -2124,15 +2283,44 @@ function renderKW(){ const o=CUR.orig,t=CUR.tail,b=CUR.buckets;
   const bmEl=document.getElementById("benchNote");
   if(bmEl){ const req=(b.reqHave||[]).concat(b.reqMiss||[]);
     bmEl.innerHTML="<b>A strong candidate for this posting reads:</b> "+(CUR.need.years?"<b>"+CUR.need.years+"+ yrs</b>":"years unspecified")+(nr>=0?" at <b>"+RANKLAB[nr]+"</b> level":"")+", covering all <b>"+req.length+"</b> required keywords"+(req.length?" ("+esc(req.slice(0,6).join(", "))+(req.length>6?", …":"")+")":"")+". You read as <b>"+CUR.have.years+" yrs</b>"+(hr>=0?" · "+RANKLAB[hr]:"")+", covering <b>"+(b.reqHave||[]).length+" of "+req.length+"</b>. That bar is the JD's own words restated, not a judgement of you."; }
-  document.getElementById("kwReqHave").innerHTML=(b.reqHave.length?b.reqHave:["—"]).map(k=>'<span class="kchip have">'+esc(k)+'</span>').join("");
-  document.getElementById("kwReqMiss").innerHTML=(b.reqMiss.length?b.reqMiss:["None — you cover every required keyword."]).map(k=>'<span class="kchip miss">'+esc(k)+'</span>').join("");
-  const pref=b.prefHave.map(k=>'<span class="kchip pref">'+esc(k)+' ✓</span>').concat(b.prefMiss.map(k=>'<span class="kchip pref" style="opacity:.6">'+esc(k)+'</span>'));
+  /* v13 — chips are click-to-evidence; ◐ marks PARTIAL (Skills-only or sibling-tool evidence) */
+  const evRows=(CUR.ev&&CUR.ev.rows)||[],vd=k=>{ const r=evRows.find(x=>x.kw===k); return r?r.verdict:""; };
+  const chip=(k,cls,extra,sty)=>'<span class="kchip '+cls+' evc"'+(sty?' style="'+sty+'"':'')+' data-act="evShow" data-kw="'+esc(k)+'" title="Click for the evidence trail">'+esc(k)+(extra||"")+(vd(k)==="PARTIAL"?" ◐":"")+'</span>';
+  document.getElementById("kwReqHave").innerHTML=b.reqHave.length?b.reqHave.map(k=>chip(k,"have")).join(""):'<span class="kchip have">—</span>';
+  document.getElementById("kwReqMiss").innerHTML=b.reqMiss.length?b.reqMiss.map(k=>chip(k,"miss")).join(""):'<span class="kchip miss">None — you cover every required keyword.</span>';
+  const pref=b.prefHave.map(k=>chip(k,"pref"," ✓")).concat(b.prefMiss.map(k=>chip(k,"pref","","opacity:.6")));
   document.getElementById("kwPref").innerHTML=pref.length?pref.join(""):'<span class="hint">No preferred-tier keywords detected.</span>';
   const recs=CUR.recs||[]; document.getElementById("recBox").style.display=recs.length?"block":"none"; CUR.added=CUR.added||[];
   document.getElementById("kwRecs").innerHTML=recs.map((x,i)=>{ const a=x.add&&x.add.length; const on=a&&x.add.every(k=>CUR.added.indexOf(k)>=0);
     return '<li style="margin:6px 0;'+(a?"list-style:none":"")+'">'+(a?'<button class="sm '+(on?"primary":"ghost")+'" style="margin-right:9px;padding:4px 10px" data-act="acceptTip" data-i="'+i+'">'+(on?"✓ Added":"＋ Add")+'</button>':"")+esc(x.t)+'</li>'; }).join("");
   const note=document.getElementById("recNote"); if(note)note.style.display=(CUR.added.length?"block":"none");
   if(window.__aiReset)window.__aiReset(); }
+/* ===== v13 — every score explainable on click ("Why?" → the scorer's own why[] list) ===== */
+function whyScore(which){ if(!CUR)return; const wb=document.getElementById("whyBox"); if(!wb)return;
+  if(wb.dataset.w===which&&wb.style.display!=="none"){ wb.style.display="none"; wb.dataset.w=""; return; }
+  let h="",items=[];
+  if(which==="match"){ const t=CUR.tail;
+    h='<h5>// Why this Job match score</h5><div class="hint">Weighted: keyword coverage '+Math.round(MATCH_W.kw*100)+'% · seniority fit '+Math.round(MATCH_W.sen*100)+'% · structure '+Math.round(MATCH_W.struct*100)+'% · placement '+Math.round(MATCH_W.zone*100)+'%'+((t.ko||[]).length?' — then capped by the knockouts shown above.':'.')+' These weights are Apply Copilot’s, not any employer’s.</div>';
+    items=[{t:"Keyword coverage — "+Math.round(t.kwScore*100)+"%",f:"required terms weigh 4× preferred"},{t:"Seniority / experience fit — "+Math.round(t.seniorityFit*100)+"%",f:""},{t:"Structure — "+Math.round(t.structure*100)+"%",f:""},{t:"Keyword placement — "+Math.round(t.positional*100)+"%",f:"matched terms in your summary/skills zone"}]
+      .concat((CUR.recs||[]).filter(r=>r.add).slice(0,3).map(r=>({t:"To raise it: "+r.t,f:""}))); }
+  else if(which==="ats"&&CUR.atsr){ h='<h5>// Why this ATS readiness score</h5><div class="hint">Measures whether software can read the document. This JD plays no part in it — the same master scores the same against every job.</div>'; items=CUR.atsr.why.length?CUR.atsr.why:[{t:"Every parseability check passed",f:""}]; }
+  else if(which==="ev"&&CUR.ev){ h='<h5>// Why this Evidence coverage score</h5><div class="hint">Weighted share of the JD’s demands backed by evidence in your résumé — required terms weigh 2.5× preferred, repeated terms up to 1.5× more. Click any keyword chip below for its evidence trail.</div>';
+    items=CUR.ev.rows.filter(r=>r.verdict!=="MATCHED").sort((a,b)=>b.w-a.w).slice(0,5).map(r=>({t:r.kw+" — "+r.verdict.toLowerCase(),f:r.note}));
+    if(!items.length)items=[{t:"Every detected demand is backed by bullet-level evidence",f:""}]; }
+  else if(which==="rec"&&CUR.recr){ h='<h5>// Why this Recruiter readiness score</h5><div class="hint">The ten-second human scan — metric density, summary, bullet length, title progression, dates — minus the red flags below. Qualitative by nature, deterministic by construction.</div>'; items=CUR.recr.why.length?CUR.recr.why:[{t:"Nothing slowed the ten-second scan",f:""}]; }
+  else return;
+  wb.innerHTML=h+items.map(x=>'<div class="hint" style="margin:4px 0">• '+esc(x.t)+(x.f?' <span style="opacity:.75">— '+esc(x.f)+'</span>':'')+'</div>').join("");
+  wb.style.display="block"; wb.dataset.w=which; }
+/* v13 — the §26 contract: click a keyword → the JD's own sentence, the résumé's evidence, the verdict */
+function evShow(kw){ if(!CUR||!CUR.ev)return; const box=document.getElementById("evDetail"); if(!box)return;
+  if(box.dataset.kw===kw&&box.style.display!=="none"){ box.style.display="none"; box.dataset.kw=""; return; }
+  const r=(CUR.ev.rows||[]).find(x=>x.kw===kw); if(!r){ box.style.display="none"; return; }
+  let h='<h5>// Evidence — '+esc(r.kw)+' <span class="chip">'+r.verdict+(r.tier==="req"?" · required":" · preferred")+'</span></h5>';
+  if(r.ev&&r.ev.q)h+='<div class="hint"><b>The JD:</b> “'+esc(r.ev.q)+'”</div>';
+  h+=(r.ev&&r.ev.hits&&r.ev.hits.length)?r.ev.hits.map(x=>'<div class="hint" style="margin:3px 0"><b>Your résumé · '+esc(x.loc)+':</b> '+esc(x.text)+'</div>').join(""):'<div class="hint" style="margin:3px 0">No supporting evidence found in your résumé.</div>';
+  if(r.note)h+='<div class="hint" style="margin-top:4px">'+esc(r.note)+'</div>';
+  if(r.verdict==="MISSING")h+='<div class="hint" style="margin-top:4px"><b>Never invent it</b> — use ＋ Add in the tips only if it is genuinely true of you.</div>';
+  box.innerHTML=h; box.style.display="block"; box.dataset.kw=kw; }
 
 /* ===== tip accept → apply to the tailored CV (deterministic; you assert the keyword is true) ===== */
 function acceptTip(i){ if(!CUR)return; const tip=(CUR.recs||[])[i]; if(!tip||!tip.add)return; CUR.added=CUR.added||[];
@@ -2162,6 +2350,7 @@ function updateProjected(){ if(!CUR)return; const added=CUR.added||[],b=CUR.buck
   const nb={reqHave:b.reqHave.concat(b.reqMiss.filter(k=>added.indexOf(k)>=0)),reqMiss:b.reqMiss.filter(k=>added.indexOf(k)<0),prefHave:b.prefHave.concat(b.prefMiss.filter(k=>added.indexOf(k)>=0)),prefMiss:b.prefMiss.filter(k=>added.indexOf(k)<0)};
   const cv=buildDisplayCv(); let t=scoreArrangement(nb,CUR.need,CUR.have,structureScore(cv),zoneOf(cv)); if(t.score<CUR.orig.score)t.score=CUR.orig.score; CUR.tail=t;
   const el=document.getElementById("scoreTail"); if(el)el.textContent=t.score; const bar=document.getElementById("barTail"); if(bar)bar.style.width=t.score+"%";
+  const sM=document.getElementById("scMatch"); if(sM)sM.textContent=t.score;   /* v13 strip follows the projected figure */
   const d=document.getElementById("scoreDelta"); if(d)d.innerHTML=added.length?('▲ +'+(t.score-CUR.orig.score)+' incl. your accepted additions'):(t.score>CUR.orig.score?'▲ +'+(t.score-CUR.orig.score)+' from surfacing matched keywords':'Same keywords — reordered for impact'); }
 /* "↺ Original" — restore the résumé exactly as analyze() generated it (AI + manual tweaks discarded;
    accepted keyword tips are kept — they live in CUR.added and re-apply via buildDisplayCv) */
