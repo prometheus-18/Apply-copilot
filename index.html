@@ -23,6 +23,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.23/dist/lenis.min.js" integrity="sha384-iiCtod6ZId6zT42Bar9EFXNKZh8X4VliWYWFOuY3/t1AxCvLejXExXcbluoc57CJ" crossorigin="anonymous" onerror="window.__noLenis=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" integrity="sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R" crossorigin="anonymous" onerror="window.__no3d=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.1/dist/umd/supabase.js" integrity="sha384-0x8XPoHt08aHZj+RHs8ojmhZ5IDsTLjPgblgWdriayWriqv9dic3Vkv1K2+UqgZV" crossorigin="anonymous" onerror="window.__noSupabase=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous" onerror="window.__noMammoth=1"></script>
 <style>
   /* ============================================================================================
      Apply Co·Pilot — design system: v8 "realistic" dark (a token repoint of the v7 warm-editorial structure)
@@ -636,8 +637,8 @@
       <div class="mgrid">
         <div class="drop">
           <div class="dlab">⬆ Upload a file</div>
-          <div style="margin:7px 0"><b>Upload your résumé</b><br><span class="hint">PDF · TXT · LaTeX .tex (from Overleaf)</span></div>
-          <input type="file" id="mFileIn" accept=".pdf,.txt,.tex" data-chg="resumeFile" aria-label="Upload your résumé file" style="max-width:320px;margin:0 auto">
+          <div style="margin:7px 0"><b>Upload your résumé</b><br><span class="hint">PDF · DOCX · TXT · LaTeX .tex (from Overleaf)</span></div>
+          <input type="file" id="mFileIn" accept=".pdf,.docx,.txt,.tex" data-chg="resumeFile" aria-label="Upload your résumé file" style="max-width:320px;margin:0 auto">
         </div>
         <div class="mor">or</div>
         <div class="drop mpaste">
@@ -827,7 +828,7 @@ window.__act({
   copyTrk:function(el){ copyTrk(el); }, exportCSV:function(){ exportCSV(); }, cpText:function(el){ cpText(el); },
   acceptTip:function(el){ acceptTip(+el.dataset.i); },
   saveLink:function(){ saveLink(); }, openLinkUrl:function(){ openLinkUrl(); }, removeLink:function(){ removeLink(); },
-  logApp:function(){ logApp(); }, delApp:function(el){ delApp(+el.dataset.i); },
+  logApp:function(){ logApp(); }, delApp:function(el){ delApp(+el.dataset.i); }, restoreApp:function(el){ restoreApp(+el.dataset.i); },
   upd:function(el){ upd(+el.dataset.i,el.dataset.k,el.value); },
   resumeFile:function(el){ onResumeFile(el); },
   aiImproveAll:function(){ if(window.aiImproveAll)window.aiImproveAll(); },
@@ -1038,7 +1039,15 @@ function buildTailoredTex(){ if(!CUR||!isTex(M.raw))return null;
   ((base.experience)||[]).forEach((e,i)=>{ const c=((cur.experience)||[])[i]; if(c)collect(e.bullets,c.bullets); });
   ((base.projects)||[]).forEach((p,i)=>{ const c=((cur.projects)||[])[i]; if(c)collect(p.bullets,c.bullets); });
   return spliceTex(M.raw,{summary:String((cur.summary!=null?cur.summary:(CUR.cv&&CUR.cv.summary))||""),bulletMap:bm}); }
+/* v13 — light .tex preflight: brace balance (respecting \{ escapes) + placeholder scan. Warns, never
+   silently blocks — the editor buffer is the user's own work. */
+function validateTex(t){ t=String(t||""); let d=0;
+  for(let i=0;i<t.length;i++){ const ch=t[i]; if(ch==="\\"){i++;continue;} if(ch==="{")d++; else if(ch==="}"){d--; if(d<0)return "unbalanced braces";} }
+  if(d!==0)return "unbalanced braces";
+  if(/\[(?:ADD|FILL|INSERT|TODO)[^\]]*\]/i.test(t))return "a placeholder token";
+  return ""; }
 function downloadTex(){ const t=texCurrent(); if(!t){ alert("Run the analysis first — the tailored .tex needs a LaTeX master."); return; }
+  const why=validateTex(t); if(why&&!confirm("⚠ The .tex has "+why+" — it may not compile. Download anyway?"))return;
   const b=new Blob([t],{type:"application/x-tex"}),u=URL.createObjectURL(b),x=document.createElement("a"); x.href=u; x.download=fnameFor("resumeDoc")+".tex"; x.click(); URL.revokeObjectURL(u); }
 function copyTex(btn){ const t=texCurrent(); if(!t)return; cpWrite(btn,t,"LaTeX copied ✓"); }
 
@@ -1153,8 +1162,9 @@ function persist(){ try{localStorage.setItem(MKEY,JSON.stringify(M));}catch(e){}
 function masterReady(){ return !!(M.raw && M.raw.trim().length>40); }
 function setMaster(text){ M.raw=deLig(String(text||"").replace(/\r/g,"")).trim(); const p=parseResume(masterText()); M.name=(p&&p.name)||"Resume"; persist(); renderMasterUI(); updateState(); }
 async function onResumeFile(input){ const f=input.files&&input.files[0]; if(!f)return; flash("imMsg","Reading "+f.name+"…",8000);
-  try{ let t=/\.pdf$/i.test(f.name)?await extractPdfText(f):await f.text(); if(t.trim().length<40){flash("imMsg","That file looks empty — try another or paste the text.",6000);return;} setMaster(t); flash("imMsg","✓ Master set from "+f.name,4000); tab("mr"); }
-  catch(e){ flash("imMsg","Couldn't read that file — paste the text below instead.",6000); }
+  if(/\.doc$/i.test(f.name)){ flash("imMsg","Legacy .doc isn't supported — save it as .docx or PDF, or paste the text below.",7000); input.value=""; return; }   /* mammoth cannot read the old binary format; say so, never pretend */
+  try{ let t=/\.pdf$/i.test(f.name)?await extractPdfText(f):/\.docx$/i.test(f.name)?await extractDocxText(f):await f.text(); if(t.trim().length<40){flash("imMsg","That file looks empty — try another or paste the text.",6000);return;} setMaster(t); flash("imMsg","✓ Master set from "+f.name,4000); tab("mr"); }
+  catch(e){ flash("imMsg","Couldn't read that file — "+(/docx/i.test(String(e&&e.message))?"export it as PDF or paste the text below instead.":"paste the text below instead."),7000); }
   input.value="";
 }
 function setMasterFromPaste(){ const t=val("mPaste").trim(); if(t.length<40){flash("imMsg","Paste your full résumé text first.",4000);return;} setMaster(t); }
@@ -1185,7 +1195,7 @@ function renderAtsView(p){ if(!p)return '<div class="hint">Nothing parsed yet �
   const cnt=(label,arr,sample)=>'<div class="box"><h5>// '+label+' · '+(arr||[]).length+'</h5>'+((arr||[]).length?'<div class="hint">'+esc(String(sample||"").slice(0,110))+'</div>':'<span class="kchip miss">✗ none found</span>')+'</div>';
   h+=cnt("Projects",p.projects,((p.projects||[])[0]||{}).name);
   h+=cnt("Education",p.education,(((p.education||[])[0]||{}).institution)||(((p.education||[])[0]||{}).raw));
-  h+=cnt("Certifications",p.certifications,(p.certifications||[])[0]);
+  h+=cnt("Certifications",p.certifications,certText((p.certifications||[])[0]||""));
   if((p.achievements||[]).length)h+=cnt("Achievements",p.achievements,(p.achievements||[])[0]);
   if((p.publications||[]).length)h+=cnt("Publications",p.publications,(p.publications||[])[0]);
   h+='<div class="hint" style="margin-top:7px">Anything marked ✗ not found is invisible to an ATS — and to this app\'s score. Fix it in your source file and re-upload.</div>';
@@ -1214,6 +1224,26 @@ async function extractPdfText(f){ if(!window.pdfjsLib||window.__noPdfJs)throw ne
     let annots=[]; try{ annots=(await p.getAnnotations()).filter(a=>a&&a.subtype==="Link"&&(a.url||a.unsafeUrl)).map(a=>({url:a.url||a.unsafeUrl,rect:a.rect})); }catch(e){}
     out.push(mergeLinkAnnots(tc.items,annots)); }
   return out.join("\n");
+}
+/* ===== v13 DOCX ingestion — mammoth → HTML → plain text in the house conventions ===== */
+/* Pure and string-based ON PURPOSE (no DOMParser): the node test suite unit-tests it directly.
+   Mammoth's output is a small sanitized tag set (p/ul/ol/li/a/strong/em/h1-6/table/br). Hyperlinks
+   become "label (url)" — EXACTLY what mergeLinkAnnots and texToText emit, so parseResume's URL
+   recovery (contacts, projects, certObj) works on DOCX input with zero parser changes. */
+function docxHtmlToText(h){ let s=String(h||"");
+  s=s.replace(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,(m,u,t)=>{ t=t.replace(/<[^>]+>/g,"").trim(); u=String(u||"").trim();
+    return (!u||t.indexOf(u)>=0||u.charAt(0)==="#")?t:(t?t+" ("+u+")":u); });
+  s=s.replace(/<li[^>]*>/gi,"\n• ").replace(/<\/(?:p|div|li|ul|ol|h[1-6]|tr|table)>/gi,"\n").replace(/<br[^>]*>/gi,"\n");
+  s=s.replace(/<\/(?:td|th)>\s*<(?:td|th)[^>]*>/gi," · ");
+  s=s.replace(/<[^>]+>/g,"");
+  s=s.replace(/&#(\d+);/g,(m,n)=>{ const c=+n; return (c>=32&&c<=1114111)?String.fromCodePoint(c):m; }).replace(/&#x([0-9a-f]+);/gi,(m,n)=>{ const c=parseInt(n,16); return (c>=32&&c<=1114111)?String.fromCodePoint(c):m; });
+  s=s.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g," ");
+  return s.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim(); }
+async function extractDocxText(f){ if(window.__noMammoth||!window.mammoth)throw new Error("docx reader unavailable (mammoth)");
+  const r=await window.mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+  const t=docxHtmlToText(r&&r.value);
+  if(!t||t.length<20)throw new Error("docx empty");
+  return t;
 }
 
 /* ===== résumé parser (handles flattened pdf text) ===== */
@@ -1575,7 +1605,7 @@ function parseResume(raw){ let t=deLig(String(raw||"")).replace(/\r\n?/g,"\n").r
     summary:tidy(denoise(sect.summary||"")).slice(0,650),
     skills, experience:parseExp(denoise(sect.experience||"")),
     projects:parseProjects(denoise(sect.projects||"")), education:parseEdu(denoise(sect.education||"")),
-    certifications:parseCerts(denoise(sect.certs||"")), achievements:parseCerts(denoise(sect.achievements||"")),
+    certifications:parseCerts(denoise(sect.certs||"")).map(certObj), achievements:parseCerts(denoise(sect.achievements||"")),
     publications:parseCerts(denoise(sect.publications||"")).slice(0,6) }; }
 
 /* ===== fit keyword bank ===== */
@@ -1818,10 +1848,34 @@ function tailoredSummary(p,role,company,have,haveYrs,jd,cv){
   /* company-neutral on purpose: the résumé stays reusable; the company name lives in the cover letter only */
   return tidy(out); }
 function structureScore(p){ return (p.skills.length?1:0)*0.4+(p.experience.length?1:0)*0.4+((p.education.length||p.summary)?1:0)*0.2; }
+/* ===== v13 — certification objects {text,url,label}: the ONE structured item type =====
+   Everything tolerates a plain string forever (old snapshots, old code paths): consumers go through
+   certText/certUrl and never touch .text directly. parseCerts stays string-based (achievements share
+   it) — only the certifications call site maps through certObj. Re-upload idempotent by construction:
+   the PDF prints "text  Label" with a link annotation, pdf.js re-attaches "Label (url)", certObj folds
+   it back into {text,url,label} — the projLabel/[18] precedent, applied to certifications. */
+function certText(c){ return typeof c==="string"?c:String((c&&c.text)||""); }
+function certUrl(c){ return typeof c==="string"?"":(safeUrl((c&&c.url)||"")||""); }
+function certLabel(c){ const l=(c&&typeof c==="object"&&c.label)?String(c.label):""; return l&&l.length<=24?l:"Certificate"; }
+function certObj(s){ s=String(s||""); const orig=s;
+  let url="",label="",m=s.match(/([A-Za-z][A-Za-z ]{0,22})?\s*\((https?:\/\/[^\s()]+)\)/);
+  if(m){ const u=safeUrl(m[2]);
+    if(u){ url=u; const lab=(m[1]||"").trim();
+      /* only a LABEL WORD is consumed with the URL ("… Certificate (url)"); any other word before the
+         parens is content and stays ("… Foundations (url)" keeps Foundations) */
+      const lm=lab.match(/(certificate|credential|verified?|badge|view|link)s?$/i);
+      if(lm){ label=lm[0]; const st=m.index+m[0].toLowerCase().lastIndexOf(lm[0].toLowerCase());
+        s=(s.slice(0,st)+" "+s.slice(m.index+m[0].length)).replace(/\s{2,}/g," "); }
+      else{ const pi=m.index+m[0].indexOf("("); s=(s.slice(0,pi)+" "+s.slice(m.index+m[0].length)).replace(/\s{2,}/g," "); } } }
+  else{ m=s.match(/(https?:\/\/[^\s()]+)\s*$/); if(m){ const u=safeUrl(m[1]); if(u){ url=u; s=s.slice(0,m.index); } } }
+  s=cleanSep(tidy(s));
+  /* a hostile/malformed URL yields url:"" and the ORIGINAL text stays — never destroy user content */
+  if(url&&s)return {text:s,url:url,label:label||"Certificate"};
+  return s||orig; }
 function serialize(cv){ const sk=(cv.skills||[]).map(g=>g.group+" "+(g.items||[]).join(" ")).join(" ");
   const ex=(cv.experience||[]).map(e=>e.role+" "+e.org+" "+(e.bullets||[]).join(" ")).join(" ");
   const pj=(cv.projects||[]).map(p=>p.name+" "+p.tech+" "+(p.bullets||[]).join(" ")).join(" ");
-  return [cv.summary,sk,ex,pj,(cv.education||[]).map(e=>e.raw||(e.institution+" "+e.degree)).join(" "),(cv.certifications||[]).join(" ")].join(" "); }
+  return [cv.summary,sk,ex,pj,(cv.education||[]).map(e=>e.raw||(e.institution+" "+e.degree)).join(" "),(cv.certifications||[]).map(certText).join(" ")].join(" "); }
 function zoneOf(cv){ return (cv.summary||"")+" "+(cv.skills||[]).map(g=>(g.items||[]).join(" ")).join(" "); }
 function analyze(company,role,jd){ const parsed=parseResume(masterText()); if(!parsed)return null;
   const jt=jdTokens(jd); const buckets=bucketSkills(jd,masterText());
@@ -2144,7 +2198,7 @@ function run(){
   tab("kw");
   runStages(()=>{ const res=analyze(company,role,jd);
     if(!res){ btn.disabled=false; btn.innerHTML="▶ Run analysis & tailor"; document.getElementById("kwRun").style.display="none"; document.getElementById("kwEmpty").style.display="block"; flash("inMsg","Couldn't read your résumé — re-upload it in ⓪ Master.",6000); tab("mr"); return; }
-    CUR=Object.assign({url},res); CUR.cvBase=JSON.parse(JSON.stringify(res.cv)); CUR.added=[];
+    CUR=Object.assign({url,jd},res); CUR.cvBase=JSON.parse(JSON.stringify(res.cv)); CUR.added=[];   /* v13: jd rides on CUR — snapshots + restore need it */
     CUR.cv0=JSON.parse(JSON.stringify(res.cv));   /* pristine snapshot — powers "↺ Original" */
     CUR.texSig=hash32((company||"")+"|"+(role||"")+"|"+jd)^hash32(M.raw);   /* per-job fingerprint for the LaTeX Studio draft */
     renderAll();
@@ -2206,7 +2260,7 @@ function resumeDocHTML(cv){
   if(cv.education&&cv.education.length)h+='<h4 data-sec="education">'+esc(hdLab(cv,"education","Education"))+'</h4>'+cv.education.map(e=>{ if(e.raw)return '<p>'+esc(e.raw)+'</p>';
     const deg=cleanSep(e.degree||"")+(e.gpa?(cleanSep(e.degree)?" · ":"")+"CGPA "+e.gpa:"");
     return '<div class="role"><span class="rh">'+esc(e.institution)+'</span><span class="r">'+esc(e.dates||"")+'</span></div>'+((deg||e.location)?'<div class="sub2"><span>'+esc(deg)+'</span><span class="r">'+esc(e.location||"")+'</span></div>':""); }).join("");
-  if(cv.certifications&&cv.certifications.length)h+='<h4 data-sec="certifications">'+esc(hdLab(cv,"certs","Certifications"))+'</h4><ul>'+cv.certifications.map(c=>"<li>"+esc(c)+"</li>").join("")+'</ul>';
+  if(cv.certifications&&cv.certifications.length)h+='<h4 data-sec="certifications">'+esc(hdLab(cv,"certs","Certifications"))+'</h4><ul>'+cv.certifications.map(c=>{const u=certUrl(c);return "<li>"+(u?'<span class="ctxt">'+esc(certText(c))+'</span> <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(certLabel(c))+'</a>':esc(certText(c)))+"</li>";}).join("")+'</ul>';
   if(cv.achievements&&cv.achievements.length)h+='<h4 data-sec="achievements">'+esc(hdLab(cv,"achievements","Achievements"))+'</h4><ul>'+cv.achievements.map(c=>"<li>"+esc(c)+"</li>").join("")+'</ul>';
   if(cv.publications&&cv.publications.length)h+='<h4 data-sec="publications">'+esc(hdLab(cv,"publications","Publications"))+'</h4><ul>'+cv.publications.map(c=>"<li>"+esc(c)+"</li>").join("")+'</ul>';
   return h; }
@@ -2532,15 +2586,59 @@ const NEXT=["Send connection req","Send referral email","Follow up (3d)","Prep a
    dark chrome; every one holds >=4.5:1 against the .stmt white text. */
 const STCOL={"Applied":"#4a4a5c","Connected":"#2f6b8f","Referral asked":"#2b6f63","Assessment":"#8a6320","Interviewing":"#a9583e","Offer":"#2f7a46","Rejected":"#55555f"};
 function loadLog(){ try{LOG=JSON.parse(localStorage.getItem(TK)||"[]");}catch(e){LOG=[];} }
-function saveLog(){ try{localStorage.setItem(TK,JSON.stringify(LOG));}catch(e){} }
-function logApp(){ if(!CUR)return; LOG.unshift({date:new Date().toISOString().slice(0,10),company:CUR.company,role:(CUR.cv.title||CUR.role),stage:"Applied",next:"Send connection req",notes:"",url:CUR.url||""}); saveLog(); renderTracker(); tab("trk"); }
+/* v13 size discipline — the tracker rides EVERY debounced cloudPush, so snapshots are capped: entries
+   past the newest 20 lose their snap (the metadata row is kept forever — "never destroy" applies to the
+   record; full documents to the recent 20), and past 1.5MB total the oldest remaining snaps are shed.
+   Deterministic, oldest-first, never the newest entry. Diffs-vs-cv0 were REJECTED: cv0 derives from
+   M.raw, which the user edits later — a diff would silently corrupt a restore. Materialized documents only. */
+function pruneLog(){ try{
+  LOG.forEach((a,i)=>{ if(i>=20&&a&&a.snap){ a.snap=null; if(a.jd&&a.jd.length>500)a.jd=a.jd.slice(0,500); } });
+  let guard=0; while(JSON.stringify(LOG).length>1500000&&guard++<60){ let done=false;
+    for(let i=LOG.length-1;i>=1;i--){ if(LOG[i]&&LOG[i].snap){ LOG[i].snap=null; done=true; break; } }
+    if(!done)break; } }catch(e){} }
+function saveLog(){ try{ pruneLog(); localStorage.setItem(TK,JSON.stringify(LOG)); }catch(e){} }
+/* which units differ between the pristine generation and what was actually sent — labels only, ≤10 */
+function cvChanges(cv0,cvb){ const out=[]; try{ cv0=cv0||{}; cvb=cvb||{};
+  if(String(cv0.summary||"")!==String(cvb.summary||""))out.push("summary");
+  (cvb.experience||[]).forEach((e,i)=>{ const e0=(cv0.experience||[])[i]; (e.bullets||[]).forEach((b,j)=>{ if(!e0||!e0.bullets||e0.bullets[j]!==b)out.push(cleanSep(String(e.org||e.role||("role "+(i+1))))+" · b"+(j+1)); }); });
+  (cvb.projects||[]).forEach((p,i)=>{ const p0=(cv0.projects||[])[i]; (p.bullets||[]).forEach((b,j)=>{ if(!p0||!p0.bullets||p0.bullets[j]!==b)out.push(cleanSep(String(p.name||("project "+(i+1))))+" · b"+(j+1)); }); });
+ }catch(e){} return out.slice(0,10); }
+function logApp(){ if(!CUR)return;
+  /* v13: the entry stores WHAT WAS SENT — jd, scores, changed units, missing keywords, and the exact
+     documents (cv/cover/tex + template/fit) so "what did I submit?" has a real answer months later. */
+  const snap={cv:null,cover:String(CUR.cover||""),tex:null,tpl:(typeof tplGet==="function"?tplGet():null),fit:(typeof fitGet==="function"?fitGet():null),at:new Date().toISOString()};
+  try{ snap.cv=JSON.parse(JSON.stringify(CUR.cv||CUR.cvBase||null)); }catch(e){}
+  try{ if(isTex(M.raw)){ const t=texCurrent(); if(t&&t.length<=80000)snap.tex=t; } }catch(e){}
+  LOG.unshift({date:new Date().toISOString().slice(0,10),company:CUR.company,role:(CUR.cv.title||CUR.role),stage:"Applied",next:"Send connection req",notes:"",url:CUR.url||"",
+    v:2,jd:String(CUR.jd||"").slice(0,6000),score:(CUR.orig&&CUR.orig.score)||null,tail:(CUR.tail&&CUR.tail.score)||null,
+    changes:cvChanges(CUR.cv0,CUR.cvBase),missing:((CUR.buckets&&CUR.buckets.reqMiss)||[]).slice(0,10),snap:snap});
+  saveLog(); renderTracker(); tab("trk"); }
+/* v13 restore — reopen a logged application: inputs refilled, analysis legitimately re-run (buckets and
+   scores must be REAL, never replayed), then the snapshot documents overlaid. M.raw is never touched. */
+function restoreApp(i){ const a=LOG[i]; if(!a)return;
+  const sv=(id,v)=>{ const el=document.getElementById(id); if(el)el.value=v==null?"":v; };
+  sv("inCompany",a.company); sv("inRole",a.role); sv("inUrl",a.url); if(a.jd)sv("inJD",a.jd);
+  if(!a.jd){ flash("inMsg","This entry predates snapshots — inputs restored where known; paste the JD and hit Run.",6000); tab("job"); return; }
+  if(!masterReady()){ tab("mr"); flash("inMsg","Upload your master résumé first (⓪).",5000); return; }
+  const res=analyze(a.company,a.role,a.jd); if(!res)return;
+  CUR=Object.assign({url:a.url||"",jd:a.jd},res); CUR.added=[];
+  CUR.cv0=JSON.parse(JSON.stringify(res.cv)); CUR.cvBase=JSON.parse(JSON.stringify(res.cv));
+  CUR.texSig=hash32((a.company||"")+"|"+(a.role||"")+"|"+a.jd)^hash32(M.raw);
+  const s=a.snap;
+  if(s&&s.cv){ try{ CUR.cvBase=JSON.parse(JSON.stringify(s.cv)); }catch(e){}
+    try{ if(s.tpl)tplSet(s.tpl); }catch(e){} try{ if(s.fit)fitSet(s.fit); }catch(e){} }
+  CUR.cv=buildDisplayCv();
+  if(s&&s.cover)CUR.cover=String(s.cover);
+  renderAll();
+  document.getElementById("kwEmpty").style.display="none"; document.getElementById("kwRun").style.display="none"; document.getElementById("kwBody").style.display="block";
+  tab("cv"); flash("inMsg",(s&&s.cv)?("Restored the exact documents you sent to "+(a.company||"this company")+" — scores re-computed live."):("Re-ran the analysis for "+(a.company||"this company")+" — this entry carried no document snapshot."),8000); }
 function renderTracker(){ const tb=document.getElementById("trkRows"),st=document.getElementById("trkStats");
   const counts={}; STAGES_T.forEach(s=>counts[s]=0); LOG.forEach(a=>counts[a.stage]=(counts[a.stage]||0)+1);
   st.innerHTML='<span class="pill">Total '+LOG.length+'</span>'+STAGES_T.filter(s=>counts[s]).map(s=>'<span class="stmt" style="background:'+STCOL[s]+'">'+s+' '+counts[s]+'</span>').join(" ");
   if(!LOG.length){ tb.innerHTML='<tr><td colspan="6" class="empty">No applications yet. Tailor a résumé, then hit “I applied”.</td></tr>'; return; }
   tb.innerHTML=LOG.map((a,i)=>{ const stg='<select data-chg="upd" data-i="'+i+'" data-k="stage">'+STAGES_T.map(s=>'<option '+(s===a.stage?'selected':'')+'>'+s+'</option>').join("")+'</select>';
     const nx='<select data-chg="upd" data-i="'+i+'" data-k="next">'+NEXT.map(s=>'<option '+(s===a.next?'selected':'')+'>'+s+'</option>').join("")+'</select>';
-    return '<tr><td>'+a.date+'</td><td><b>'+esc(a.company)+'</b><div class="hint">'+esc(a.role)+'</div></td><td>'+stg+'</td><td>'+nx+'</td><td><input type="text" value="'+esc(a.notes||"")+'" data-chg="upd" data-i="'+i+'" data-k="notes" style="min-width:110px"></td><td><button class="sm ghost" data-act="delApp" data-i="'+i+'">✕</button></td></tr>'; }).join(""); }
+    return '<tr><td>'+a.date+'</td><td><b>'+esc(a.company)+'</b><div class="hint">'+esc(a.role)+(a.score!=null?' · sent at <b>'+a.score+(a.tail&&a.tail!==a.score?"→"+a.tail:"")+'</b>':'')+'</div></td><td>'+stg+'</td><td>'+nx+'</td><td><input type="text" value="'+esc(a.notes||"")+'" data-chg="upd" data-i="'+i+'" data-k="notes" style="min-width:110px"></td><td>'+(a.jd?'<button class="sm ghost" data-act="restoreApp" data-i="'+i+'" title="'+(a.snap&&a.snap.cv?'Reopen this application — the exact résumé and letter you sent, scores re-computed live':'Reopen this application — inputs + fresh analysis (no document snapshot on this entry)')+'">↻</button> ':'')+'<button class="sm ghost" data-act="delApp" data-i="'+i+'">✕</button></td></tr>'; }).join(""); }
 function upd(i,k,v){ LOG[i][k]=v; saveLog(); if(k==="stage")renderTracker(); }
 function delApp(i){ LOG.splice(i,1); saveLog(); renderTracker(); }
 /* Company / role / URL are pasted straight out of a job posting, so a hostile posting can seed a cell
@@ -2550,7 +2648,7 @@ function delApp(i){ LOG.splice(i,1); saveLog(); renderTracker(); }
 const CELL_UNSAFE=/^[=+\-@\t\r]/;
 function csvCell(v){ v=String(v==null?"":v); if(CELL_UNSAFE.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
 function tsvCell(v){ v=String(v==null?"":v).replace(/[\t\r\n]/g," "); if(CELL_UNSAFE.test(v))v="'"+v; return v; }
-function exportCSV(){ const cols=["date","company","role","stage","next","notes","url"]; const lines=[cols.join(",")].concat(LOG.map(a=>cols.map(c=>csvCell(a[c])).join(",")));
+function exportCSV(){ const cols=["date","company","role","stage","next","notes","url","score"]; const lines=[cols.join(",")].concat(LOG.map(a=>cols.map(c=>csvCell(a[c])).join(",")));   /* v13: score column; snapshots NEVER exported */
   const b=new Blob([lines.join("\n")],{type:"text/csv"}),u=URL.createObjectURL(b),x=document.createElement("a"); x.href=u; x.download="applications.csv"; x.click(); URL.revokeObjectURL(u); }
 function copyTrk(btn){ const cols=["Date","Company","Role","Stage","Next","Notes"],k=["date","company","role","stage","next","notes"];
   const tsv=[cols.join("\t")].concat(LOG.map(a=>k.map(c=>tsvCell(a[c])).join("\t"))).join("\n");
@@ -2576,7 +2674,7 @@ function jr(runs,sep){ runs=runs.filter(Boolean); const o=[]; runs.forEach((r,i)
 function lnk(text,url){ if(!url)return text; const T=tplPal(); const o={text:text,link:url,color:T.link}; if(T.deco)o.decoration=T.deco; return o; }
 function cvWeight(cv){ let n=(cv.summary||"").length+(cv.headline?cv.headline.length+20:0); (cv.skills||[]).forEach(g=>n+=g.group.length+(g.items||[]).join(", ").length+4);
   (cv.experience||[]).forEach(e=>{n+=46;(e.bullets||[]).forEach(b=>n+=b.length+6);}); (cv.projects||[]).forEach(p=>{n+=24+(p.tech||"").length;(p.bullets||[]).forEach(b=>n+=b.length+6);});
-  (cv.education||[]).forEach(()=>n+=70); n+=(cv.certifications||[]).join(" ").length+(cv.achievements||[]).join(" ").length+(cv.publications||[]).join(" ").length; return n; }
+  (cv.education||[]).forEach(()=>n+=70); n+=(cv.certifications||[]).map(certText).join(" ").length+(cv.achievements||[]).join(" ").length+(cv.publications||[]).join(" ").length; return n; }
 function baseFont(w){ return w<1500?10.4:w<2200?9.6:w<2900?9:w<3500?8.5:w<4200?8:7.6; }
 /* v6 page-fit contract: "keep" (default) NEVER deletes content — pdfmake paginates to ~1.5 pages and the
    font floor is clamped readable; "one" restores the old condense-to-1-page behaviour (and the loss ribbon
@@ -2690,7 +2788,7 @@ function resumeDocDef(cv0,fOverride){ const cv=fitCvForPdf(cv0); const F=fOverri
     c.push({columns:[{width:"*",text:{text:e.institution||"",bold:true,color:T.head}},{width:"auto",text:e.dates||"",alignment:"right",color:T.muted,fontSize:F-1.4}],margin:[0,3,0,0]});
     const deg=cleanSep(e.degree||"")+(e.gpa?(cleanSep(e.degree)?" · ":"")+"CGPA "+e.gpa:"");
     if(deg||e.location)c.push({columns:[{width:"*",text:{text:deg,italics:true,color:T.sub}},{width:"auto",text:e.location||"",alignment:"right",color:T.muted,fontSize:F-1.4}]}); }); }
-  if(cv.certifications&&cv.certifications.length){ sec(hdLab(cv,"certs","Certifications")); c.push({ul:cv.certifications.map(x=>uitem(x)),margin:[0,1,0,2],markerColor:T.mark}); }
+  if(cv.certifications&&cv.certifications.length){ sec(hdLab(cv,"certs","Certifications")); c.push({ul:cv.certifications.map(x=>{const u=certUrl(x);return u?uitem(certText(x),{text:[certText(x),{text:"  "+certLabel(x),link:u,color:T.link,decoration:T.deco||undefined}]}):uitem(certText(x));}),margin:[0,1,0,2],markerColor:T.mark}); }
   if(cv.achievements&&cv.achievements.length){ sec(hdLab(cv,"achievements","Achievements")); c.push({ul:cv.achievements.map(x=>uitem(x)),margin:[0,1,0,2],markerColor:T.mark}); }
   if(cv.publications&&cv.publications.length){ sec(hdLab(cv,"publications","Publications")); c.push({ul:cv.publications.map(x=>uitem(x)),margin:[0,1,0,2],markerColor:T.mark}); }
   return { pageSize:"A4", pageMargins:[34,32,34,32], defaultStyle:{fontSize:F,color:T.ink,lineHeight:1.12}, content:keepHeads(c) }; }
@@ -2719,11 +2817,45 @@ function domToDocDef(node,isCover){
       const left=(sp[0]?domRuns(sp[0]):[el.textContent]).map(r=>(typeof r==="string")?Object.assign({text:r},st):r);
       const right=sp[1]?sp[1].textContent:""; c.push({columns:[Object.assign({width:"*",text:left},s2?{fontSize:F-1}:{}),{width:"auto",text:right,alignment:"right",color:T.muted,fontSize:F-1.4}],margin:[0,s2?0:3,0,0]}); }
     else if(cl.contains("pj")){ c.push({text:domRuns(el),margin:[0,3,0,1]}); }
-    else if(el.tagName==="UL"){ const items=[...el.children].map(li=>li.textContent.trim()).filter(Boolean); if(items.length)c.push({ul:items.map(t=>uitem({text:goldRuns(t,jdTerms())})),margin:[0,0,0,3],markerColor:T.mark}); }
+    else if(el.tagName==="UL"){ /* v13: an item carrying an <a> (cert links, edited-in links) keeps it via domRuns — the dirty path must never flatten a link the preview shows */
+      const items=[...el.children].map(li=>({t:(li.textContent||"").trim(),a:li.querySelector&&li.querySelector("a[href]"),li:li})).filter(x=>x.t);
+      if(items.length)c.push({ul:items.map(x=>x.a?uitem(x.t,{text:domRuns(x.li)}):uitem({text:goldRuns(x.t,jdTerms())})),margin:[0,0,0,3],markerColor:T.mark}); }
     else if(el.tagName==="P"){ c.push({text:domRuns(el),margin:[0,1,0,1]}); }
     else if((el.textContent||"").trim()){ c.push({text:domRuns(el),margin:[0,1,0,1]}); }
   });
   return {pageSize:"A4",pageMargins:[34,32,34,32],defaultStyle:{fontSize:F,color:T.ink,lineHeight:1.12},content:c.length?keepHeads(c):[{text:node.innerText||""}]}; }
+/* ===== v13 — final download gate: the §49 checks cheaply decidable on the docDef itself. ERRORS
+   (placeholder tokens, raw LaTeX, unsafe links, object coercion) confirm before download; duplicate
+   bullets and raw visible URLs are returned as warnings for tests/preflight. Pure, <5ms. ===== */
+function docDefStrings(o,acc){ acc=acc||[]; if(o==null)return acc;
+  if(typeof o==="string"){ if(o.trim())acc.push(o); return acc; }
+  if(Array.isArray(o)){ o.forEach(x=>docDefStrings(x,acc)); return acc; }
+  if(typeof o==="object"){ if("text" in o)docDefStrings(o.text,acc);
+    if(Array.isArray(o.ul))o.ul.forEach(u=>docDefStrings(u,acc));
+    if(Array.isArray(o.columns))docDefStrings(o.columns,acc);
+    if(Array.isArray(o.content))docDefStrings(o.content,acc);
+    if(Array.isArray(o.stack))docDefStrings(o.stack,acc); }
+  return acc; }
+function docDefLinks(o,acc){ acc=acc||[]; if(o==null||typeof o!=="object")return acc;
+  if(Array.isArray(o)){ o.forEach(x=>docDefLinks(x,acc)); return acc; }
+  if(typeof o.link==="string")acc.push(o.link);
+  ["text","ul","columns","content","stack"].forEach(k=>{ if(o[k]&&typeof o[k]==="object")docDefLinks(o[k],acc); });
+  return acc; }
+function validateDocDef(def){ const errs=[],warns=[];
+  const ss=docDefStrings(def);
+  ss.forEach(s=>{
+    if(/\[(?:ADD|FILL|INSERT|TODO)[^\]]*\]|\{\{[^}]*\}\}/i.test(s))errs.push("placeholder token: “"+s.slice(0,70)+"”");
+    if(/\[object Object\]|\bundefined undefined\b/.test(s))errs.push("corrupted text: “"+s.slice(0,70)+"”");
+    if(/\\(?:textbf|item|section|href|begin|end)\b|\\[a-zA-Z]{2,}\{/.test(s))errs.push("raw LaTeX leaked: “"+s.slice(0,70)+"”");
+    if(/https?:\/\/\S{10,}/.test(s))warns.push("raw URL as visible text: “"+s.slice(0,60)+"”"); });
+  docDefLinks(def).forEach(u=>{ if(!safeUrl(u))errs.push("unsafe/broken hyperlink: "+String(u).slice(0,60)); });
+  (function walk(o){ if(o==null||typeof o!=="object")return; if(Array.isArray(o)){o.forEach(walk);return;}
+    if(Array.isArray(o.ul)){ const seen={}; o.ul.forEach(u=>{ const t=docDefStrings(u).join(" ").toLowerCase().replace(/\s+/g," ").trim(); if(t){ if(seen[t])warns.push("duplicate bullet: “"+t.slice(0,60)+"”"); seen[t]=1; } }); }
+    ["text","columns","content","stack"].forEach(k=>{ if(o[k]&&typeof o[k]==="object")walk(o[k]); }); })(def);
+  return {errs:errs.slice(0,6),warns:warns.slice(0,6)}; }
+function gateDef(def){ try{ const v=validateDocDef(def);
+  if(v.errs.length)return confirm("⚠ Download check found problems:\n\n• "+v.errs.join("\n• ")+"\n\nDownload anyway?"); }catch(e){}
+  return true; }
 function makePdf(which){ const cv=CUR&&CUR.cv; if(!cv){alert("Run analysis first.");return;}
   if(window.__noPdfMake||!window.pdfMake){ printFallback(which); return; }
   const node=document.getElementById(which); const edited=node&&node.dataset&&node.dataset.dirty==="1"; let def;
@@ -2736,9 +2868,11 @@ function makePdf(which){ const cv=CUR&&CUR.cv; if(!cv){alert("Run analysis first
       let d2=def;
       if(sol&&sol.font){ try{ d2=resumeDocDef(cv,sol.font); }catch(e){ d2=def; } }
       else if(sol&&sol.font===null){ try{ const pe=document.getElementById("cvPages"); if(pe){ pe.style.display="block"; pe.textContent="Even at "+FIT1_FLOOR+"pt this content needs two pages — exporting the readable two-page version instead. Nothing was dropped. (Fit: condense to 1 page trims lowest-relevance bullets if one page matters more.)"; } }catch(e){} }
+      if(!gateDef(d2))return;
       try{ pdfMake.createPdf(d2).download(fnameFor(which)+".pdf"); }catch(e){ printFallback(which); }
     });
     return true; }
+  if(!gateDef(def))return;
   try{ pdfMake.createPdf(def).download(fnameFor(which)+".pdf"); return true; }
   catch(e){ console&&console.warn&&console.warn(e); printFallback(which); } }
 /* the download bubble lives in the MAIN window's chrome — from a side panel the user sees nothing,
@@ -3403,7 +3537,8 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     if(sec==="certifications"||sec==="achievements"||sec==="publications"){  /* rephrase-only, digit-guarded like bullets */
       if(node.tagName!=="UL"||!li)return {kind:"fact"};
       var ij=[].slice.call(node.children).indexOf(li); if(ij<0)return {kind:"fact"};
-      return {kind:"item",sec:sec,idx:ij,el:li,text:li.innerText||li.textContent||""}; }
+      var tEl=(li.querySelector&&li.querySelector(".ctxt"))||li;   /* v13: a linked cert edits its TEXT — the label/url are facts, not prose */
+      return {kind:"item",sec:sec,idx:ij,el:li,text:tEl.innerText||tEl.textContent||""}; }
     return {kind:"fact"}; }                                                 /* skills/education: keywords + facts — manual edit only */
 
   /* ---- fab + popup ---- */
@@ -3549,8 +3684,10 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
       else if(c.el){ c.el.textContent=nw; if(doc&&doc.dataset)doc.dataset.dirty="1"; } }  /* dirty doc: WYSIWYG only, same rule as manual edits */
     else if(c.kind==="item"){
       if(!dirty&&CUR&&CUR.cvBase&&Array.isArray(CUR.cvBase[c.sec])&&CUR.cvBase[c.sec][c.idx]!=null){
-        CUR.cvBase[c.sec][c.idx]=nw; try{ CUR.cv=buildDisplayCv(); renderResume(); syncDerived(); }catch(e){} }
-      else if(c.el){ c.el.textContent=nw; if(doc&&doc.dataset)doc.dataset.dirty="1"; } }
+        var old=CUR.cvBase[c.sec][c.idx];   /* v13: object certs keep url/label through a rephrase */
+        CUR.cvBase[c.sec][c.idx]=(old&&typeof old==="object")?Object.assign({},old,{text:nw}):nw;
+        try{ CUR.cv=buildDisplayCv(); renderResume(); syncDerived(); }catch(e){} }
+      else if(c.el){ var tEl2=(c.el.querySelector&&c.el.querySelector(".ctxt"))||c.el; tEl2.textContent=nw; if(doc&&doc.dataset)doc.dataset.dirty="1"; } }
     else if(c.kind==="cover"){
       if(!dirty&&CUR&&CUR.cover){ AI_UNDO_COVER=String(CUR.cover); AI_UNDO_COVER_RUN=CUR;   /* Undo + resync notice cover this edit too */
         var segs=String(CUR.cover).split(/(\n+)/); var ti=2*(c.idx-1);
