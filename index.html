@@ -3867,12 +3867,15 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           planRender(detPlan(CUR),true); return; }
         d=r.data||{};
       }catch(e){ pipeStep("plan","err","AI unreachable"); planRender(detPlan(CUR),true); return; } }
-    var viaOai=byokSettle(bk,d); noteLeft(d);
+    var viaOai=byokSettle(bk,d); noteLeft(d); entApply(d);
     if(CUR!==run0){ pipeStep("plan","err","expired — a new analysis ran"); PIPE=null; pipePaint(); return; }
     if(!window.__AI_FAKE_PLAN&&(!d||d._v!==2||d._mode!=="plan")){ pipeStep("plan","err","needs the newest backend — re-paste the edge function; showing the deterministic plan"); planRender(detPlan(CUR),true); return; }
     pipeStep("plan","ok",((Date.now()-t0)/1000).toFixed(1)+"s"+(d._model?" · "+d._model:"")+byokNote(bk,viaOai,d));
     PLAN_CUR={plan:d,run0:run0};
-    planRender(d,false); };
+    planRender(d,false);
+    /* refresh the balance AFTER the card is up, then repaint it — the count is decoration, so it must
+       never delay or block the plan the user is waiting to read (and a stale deploy simply leaves it off) */
+    try{ if(!byokGet()&&creditsLeft()==null){ var e2=await entFetch(); if(e2&&PLAN_CUR&&PLAN_CUR.run0===CUR)planRender(PLAN_CUR.plan,false); } }catch(e){} };
   function planRender(p,det){ var el=$("planBox"); if(!el)return; if(!p){ el.style.display="none"; return; }
     if(det)PLAN_CUR=null;   /* a deterministic plan is a VIEW, not tailor input — analyze() already applied it */
     var h='<h5>// Tailoring plan '+(det?'<span class="chip">deterministic — already applied by the engine</span>':'<span class="chip">✦ AI — awaiting your review</span>')+'</h5>';
