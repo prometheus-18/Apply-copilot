@@ -1,0 +1,152 @@
+/* ============================================================================
+   Apply Copilot — one shared stylesheet for the static SEO + legal pages.
+   These pages are hero-siblings of the app (dark marketing surface), NOT the
+   light workspace. No JavaScript, no images: the hero beam is a gradient.
+
+   ⚠ TOKEN MIRROR — the block below is a HAND-COPIED subset of the app's :root
+   in apply_copilot_app.html. tests/site_static.js byte-compares
+   --canvas / --ink / --coral / --coral-act / --on-acc against the app and
+   fails on any drift. If a value changes there, change it here in the same
+   commit — never "fix" one side alone.
+   ========================================================================= */
+:root{
+  color-scheme: dark;
+  /* surfaces */
+  --canvas:#0b0b0f;--soft:#15151c;--cream:#1c1c25;
+  /* text */
+  --ink:#f4f4f7;--bodyc:#c3c3cf;--muted:#9b9baa;
+  /* hairlines */
+  --hair:#2c2c37;
+  /* brand — coral fill + near-black text is the AA-verified pair */
+  --coral:#cc785c;--coral-act:#e8a184;--on-acc:#150f0c;
+  /* shape + rhythm */
+  --r:14px;--r-sm:10px;--pill:9999px;--wrap:720px;
+  --disp:'Sora','Segoe UI Variable Display','Avenir Next','Century Gothic',system-ui,sans-serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--canvas);color:var(--bodyc);
+  font-family:var(--sans);font-weight:400;font-size:17px;line-height:1.68;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+
+/* ---- atmosphere: a gradient echo of the app's hero light beam -------------
+   Alphas are deliberately low; the composite must stay dark enough that
+   --muted body text keeps clearing AA. Never raise them blind. */
+.beam{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(58% 40% at 50% -8%, rgba(124,140,248,.15), rgba(124,140,248,0) 70%),
+    radial-gradient(38% 26% at 50% 0%, rgba(204,120,92,.10), rgba(204,120,92,0) 74%),
+    radial-gradient(90% 50% at 50% 100%, rgba(21,21,28,.9), rgba(11,11,15,0) 68%);
+}
+
+/* ---- shell --------------------------------------------------------------- */
+.topbar,.wrap,.fwrap{max-width:var(--wrap);margin:0 auto;padding-left:20px;padding-right:20px}
+.topbar{
+  position:relative;z-index:1;padding-top:22px;padding-bottom:22px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{
+  font-family:var(--disp);font-weight:600;letter-spacing:-.02em;font-size:17px;
+  color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:9px;
+}
+.brand::before{
+  content:"";width:9px;height:9px;border-radius:var(--pill);
+  background:var(--coral);flex:0 0 auto;
+}
+main.wrap{position:relative;z-index:1;padding-top:26px;padding-bottom:8px}
+
+/* ---- type ---------------------------------------------------------------- */
+h1{
+  font-family:var(--disp);font-weight:600;letter-spacing:-.028em;
+  font-size:clamp(30px,5.2vw,43px);line-height:1.13;color:var(--ink);
+  margin:0 0 18px;text-wrap:balance;
+}
+h2{
+  font-family:var(--disp);font-weight:600;letter-spacing:-.02em;
+  font-size:clamp(21px,3vw,26px);line-height:1.26;color:var(--ink);
+  margin:52px 0 14px;text-wrap:balance;
+}
+h3{
+  font-family:var(--sans);font-weight:500;font-size:17px;line-height:1.45;
+  color:var(--ink);margin:30px 0 6px;
+}
+p{margin:0 0 18px}
+.lede{font-size:19px;line-height:1.6;color:var(--ink);font-weight:400;margin-bottom:26px}
+.kicker{
+  display:inline-block;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--muted);margin:0 0 16px;
+}
+strong,b{color:var(--ink);font-weight:500}
+small,.fine{font-size:14px;line-height:1.6;color:var(--muted)}
+a{color:var(--coral-act);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--coral-act);text-decoration-thickness:2px}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--coral-act);outline-offset:3px;border-radius:4px}
+
+ul,ol{margin:0 0 20px;padding-left:22px}
+li{margin:0 0 9px}
+li::marker{color:var(--coral)}
+
+hr{border:0;border-top:1px solid var(--hair);margin:48px 0}
+
+/* ---- surfaces ------------------------------------------------------------ */
+.panel{
+  background:var(--soft);border:1px solid var(--hair);border-radius:var(--r);
+  padding:24px 26px;margin:0 0 22px;
+}
+.card{
+  background:var(--cream);border:1px solid var(--hair);border-radius:var(--r);
+  padding:20px 22px;margin:0 0 16px;
+}
+.card h3{margin-top:0}
+.card p:last-child,.panel p:last-child{margin-bottom:0}
+
+/* ---- buttons ------------------------------------------------------------- */
+.btn,.ghost{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:11px 22px;border-radius:var(--r-sm);
+  font-family:var(--sans);font-weight:500;font-size:16px;line-height:1.35;
+  text-decoration:none;touch-action:manipulation;transition:background .18s ease,transform .12s ease;
+}
+.btn{background:var(--coral);color:var(--on-acc);border:1px solid var(--coral)}
+.btn:hover{background:var(--coral-act);border-color:var(--coral-act);color:var(--on-acc)}
+.btn:active,.ghost:active{transform:scale(.98)}
+.ghost{background:var(--canvas);color:var(--ink);border:1px solid var(--hair);min-height:40px;padding:8px 16px;font-size:15px}
+.ghost:hover{border-color:var(--coral);color:var(--ink)}
+.cta{margin:34px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.cta .fine{margin:0}
+
+/* ---- read-next / footer -------------------------------------------------- */
+.readnext{
+  border-top:1px solid var(--hair);margin-top:54px;padding-top:22px;
+  display:flex;flex-wrap:wrap;gap:10px 18px;font-size:15px;
+}
+.readnext span{color:var(--muted)}
+footer{
+  position:relative;z-index:1;border-top:1px solid var(--hair);
+  margin-top:64px;padding-top:26px;padding-bottom:56px;background:var(--canvas);
+}
+.fwrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;color:var(--muted)}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--ink);text-decoration:underline}
+.fnote{flex-basis:100%;margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.6}
+
+/* ---- responsive ---------------------------------------------------------- */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding-top:16px;padding-bottom:16px}
+  .lede{font-size:18px}
+  h2{margin-top:42px}
+  .panel{padding:20px 18px}
+  .card{padding:18px 16px}
+  .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.ghost{transition:none}
+  .btn:active,.ghost:active{transform:none}
+}

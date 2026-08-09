@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ATS Resume Checker With Honest, Explainable Scores</title>
+<meta name="description" content="A free ATS resume checker that runs in your browser and explains every point. No employer's ATS gives a universal score, so we show what is truly checkable.">
+<link rel="canonical" href="https://prometheus-18.github.io/Apply-copilot/ats-resume-checker/">
+<meta property="og:title" content="ATS Resume Checker With Honest, Explainable Scores">
+<meta property="og:description" content="A free ATS resume checker that runs in your browser and explains every point. No employer's ATS gives a universal score, so we show what is truly checkable.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prometheus-18.github.io/Apply-copilot/ats-resume-checker/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Sora:wght@600&display=swap">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "ATS Resume Checker With Honest, Explainable Scores",
+    "description": "A free ATS resume checker that runs in your browser and explains every point, instead of selling a made-up compatibility percentage.",
+    "url": "https://prometheus-18.github.io/Apply-copilot/ats-resume-checker/",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Apply Copilot",
+      "url": "https://prometheus-18.github.io/Apply-copilot/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is there a real ATS score my resume gets?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No employer's ATS produces or exposes a universal score. Any tool claiming to show you the number a company's system gave you is guessing. What can honestly be measured is document parseability and how your evidence lines up against a specific job description, which is what this checker reports."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What does the ATS Readiness score actually measure?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pure document parseability, independent of any job description. It looks at whether your resume's text, sections, dates and links can be read reliably by software at all. Because it is job-independent, a low score is a document problem you should fix once."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is my Job Match score so low?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Job Match combines keyword coverage with seniority fit and applies multiplicative knockouts, so a genuine mismatch in years or level crushes the score instead of averaging out. There is no score floor and the number is never inflated. A low score is information: it usually means the posting is aimed at a different level."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I raise the score by adding keywords I do not have?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not here. Keyword stuffing, white text and hidden keywords are refused by design, and the generator never invents facts, metrics, tools or titles. The honest score is the product; inflating it would only buy you a screen you cannot survive."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the checker upload my resume anywhere?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The scoring engine is deterministic and runs in your browser. Data lives in your browser plus your own account row, with no analytics, no tracking and no data sale. Text goes to an AI provider only when you click an optional AI action."
+        }
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Apply Copilot", "item": "https://prometheus-18.github.io/Apply-copilot/" },
+      { "@type": "ListItem", "position": 2, "name": "ATS Resume Checker", "item": "https://prometheus-18.github.io/Apply-copilot/ats-resume-checker/" }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<div class="beam" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="../">Apply Copilot</a>
+  <a class="ghost" href="../">Open the app</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">ATS resume checker</p>
+  <h1>An ATS resume checker that explains every point</h1>
+  <p class="lede">Free, runs in your browser, and starts with the thing most checkers hide: <strong>no employer&rsquo;s ATS produces or exposes a universal score.</strong> So instead of inventing one, it measures the four things that are genuinely checkable, and shows its working.</p>
+
+  <div class="cta">
+    <a class="btn" href="../">Open Apply Copilot &mdash; free</a>
+    <p class="fine">Paste a job description, get the breakdown.</p>
+  </div>
+
+  <h2>The number nobody can actually give you</h2>
+  <p>Applicant tracking systems are databases with search on top. Recruiters query them; the systems do not hand every resume a compatibility percentage, and they do not publish one back to candidates. When a site says &ldquo;your resume scores 74% with ATS&rdquo;, that number came from the site, not from any employer.</p>
+  <p>That does not make checking useless. It narrows the honest questions to two: <em>can software read this document at all</em>, and <em>does it evidence what this posting asked for</em>.</p>
+
+  <h2>Four scores, each with a job to do</h2>
+  <div class="card">
+    <h3>ATS Readiness</h3>
+    <p>Pure document parseability, independent of any job description. Can the text, sections, dates and links be extracted reliably? A weak score here is a formatting problem you fix once.</p>
+  </div>
+  <div class="card">
+    <h3>Job Match</h3>
+    <p>Keyword coverage plus seniority fit, with multiplicative knockouts. If the posting wants eight years and you have two, the knockout crushes the score rather than letting keyword overlap paper over it. No score floor.</p>
+  </div>
+  <div class="card">
+    <h3>Evidence Coverage</h3>
+    <p>Every demand in the posting is marked MATCHED, PARTIAL or MISSING, with a click-through evidence trail: the job&rsquo;s own sentence on one side, the place in your resume that proves it on the other. This is the score that tells you what to write next.</p>
+  </div>
+  <div class="card">
+    <h3>Recruiter Readiness</h3>
+    <p>The ten-second human scan. Software is only the first gate; a person decides next, and fast.</p>
+  </div>
+
+  <h2>Why the score refuses to be flattered</h2>
+  <p>Keyword stuffing, white text and hidden keywords are refused by design, and the generator never invents facts, metrics, tools or titles. There is no path to a higher number that involves claiming something untrue. The honest score is the product.</p>
+
+  <h2>From diagnosis to a fixed document</h2>
+  <p>The checker is not a dead end. From the same master you can generate a tailored one-page resume and a short cover letter, exported as real vector PDFs with selectable text and clickable link labels. The tracker snapshots what you sent, so a callback three weeks later does not start with &ldquo;which version was this?&rdquo;.</p>
+
+  <h2>Frequently asked questions</h2>
+
+  <h3>Is there a real ATS score my resume gets?</h3>
+  <p>No employer&rsquo;s ATS produces or exposes a universal score. Any tool claiming to show you the number a company&rsquo;s system gave you is guessing. What can honestly be measured is document parseability and how your evidence lines up against a specific job description, which is what this checker reports.</p>
+
+  <h3>What does the ATS Readiness score actually measure?</h3>
+  <p>Pure document parseability, independent of any job description. It looks at whether your resume&rsquo;s text, sections, dates and links can be read reliably by software at all. Because it is job-independent, a low score is a document problem you should fix once.</p>
+
+  <h3>Why is my Job Match score so low?</h3>
+  <p>Job Match combines keyword coverage with seniority fit and applies multiplicative knockouts, so a genuine mismatch in years or level crushes the score instead of averaging out. There is no score floor and the number is never inflated. A low score is information: it usually means the posting is aimed at a different level.</p>
+
+  <h3>Can I raise the score by adding keywords I do not have?</h3>
+  <p>Not here. Keyword stuffing, white text and hidden keywords are refused by design, and the generator never invents facts, metrics, tools or titles. The honest score is the product; inflating it would only buy you a screen you cannot survive.</p>
+
+  <h3>Does the checker upload my resume anywhere?</h3>
+  <p>The scoring engine is deterministic and runs in your browser. Data lives in your browser plus your own account row, with no analytics, no tracking and no data sale. Text goes to an AI provider only when you click an optional AI action.</p>
+
+  <div class="cta">
+    <a class="btn" href="../">Open Apply Copilot &mdash; free</a>
+    <p class="fine">Open source on <a href="https://github.com/prometheus-18/Apply-copilot">GitHub</a>.</p>
+  </div>
+
+  <div class="readnext">
+    <span>Read next:</span>
+    <a href="../resume-tailor/">Tailor a resume to a job description</a>
+    <a href="../ai-resume-builder/">How the resume builder works</a>
+  </div>
+</main>
+
+<footer>
+  <div class="fwrap">
+    <a href="../">Apply Copilot</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../terms/">Terms</a>
+    <a href="https://github.com/prometheus-18/Apply-copilot">GitHub</a>
+    <p class="fnote">Free, client-side, no tracking. Your resume data stays in your browser and your own account row.</p>
+  </div>
+</footer>
+</body>
+</html>

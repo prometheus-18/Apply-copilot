@@ -1,0 +1,7 @@
+# Apply Copilot — https://prometheus-18.github.io/Apply-copilot/
+# Everything here is public, static and crawlable. No JS, no tracking.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://prometheus-18.github.io/Apply-copilot/sitemap.xml
