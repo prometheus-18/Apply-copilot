@@ -564,6 +564,13 @@
     --teal:#1d6b5d;--amber:#7d5a0c;--succ:#1d6b3d;--warn:#7d5a0c;--err:#a02020;
     --have:#1d6b3d;--have-soft:rgba(29,107,61,.10);--have-ln:rgba(29,107,61,.45);
     --btn-ln:#b9b9c6;
+    /* literal-valued legacy aliases MUST be repointed by hand — the var()-chained ones (--card, --mut)
+       resolve through their new targets for free, but these carry hard hex and would keep the dark fill.
+       --well is the input/select/textarea surface: leaving it near-black made every dropdown in the
+       light workspace unreadable (caught in a real screenshot, not by a rule). */
+    --well:#ffffff;
+    /* --dark/--dark-el/--dark-soft/--on-dark are NOT repointed on purpose: they paint #runLog and
+       #mPreview, and the terminal-chrome well reads as deliberate craft on the light surface. */
     --acc:#a9583e;--acc-soft:rgba(169,88,62,.10);
     --positive:#1d6b3d;--positive-soft:rgba(29,107,61,.10);--warning:#7d5a0c;--warning-soft:rgba(125,90,12,.12);
     --shadow-sm:0 1px 2px rgba(16,16,24,.06),0 1px 1px rgba(16,16,24,.04);
