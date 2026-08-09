@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy &mdash; Apply Copilot</title>
+<meta name="description" content="What Apply Copilot stores, what leaves your browser and when. No analytics, no tracking, no data sale. Export or delete your data in the app at any time.">
+<link rel="canonical" href="https://prometheus-18.github.io/Apply-copilot/privacy/">
+<meta property="og:title" content="Privacy &mdash; Apply Copilot">
+<meta property="og:description" content="What Apply Copilot stores, what leaves your browser and when. No analytics, no tracking, no data sale. Export or delete your data in the app at any time.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prometheus-18.github.io/Apply-copilot/privacy/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Sora:wght@600&display=swap">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy — Apply Copilot",
+    "description": "What Apply Copilot stores, what leaves your browser and when. No analytics, no tracking, no data sale.",
+    "url": "https://prometheus-18.github.io/Apply-copilot/privacy/",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Apply Copilot",
+      "url": "https://prometheus-18.github.io/Apply-copilot/"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Apply Copilot", "item": "https://prometheus-18.github.io/Apply-copilot/" },
+      { "@type": "ListItem", "position": 2, "name": "Privacy", "item": "https://prometheus-18.github.io/Apply-copilot/privacy/" }
+    ]
+  }
+]
+</script>
+</head>
+<body>
+<div class="beam" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="../">Apply Copilot</a>
+  <a class="ghost" href="../">Open the app</a>
+</header>
+
+<main class="wrap">
+  <p class="kicker">Privacy</p>
+  <h1>Privacy, in plain English</h1>
+  <p class="lede">Apply Copilot is a free, client-side web app. Your resume is the most personal document you own, so the short version is: it stays with you, and nothing about you is measured, sold or shared.</p>
+
+  <h2>What is stored, and where</h2>
+  <ul>
+    <li><strong>Your browser.</strong> Your master resume, job drafts, generated documents, settings and application tracker live in your browser&rsquo;s local storage on the device you used.</li>
+    <li><strong>Your own account row.</strong> If you sign in, the same data is synced to a single database row that belongs to your account, so you can pick up on another device. Nobody else&rsquo;s account can read it.</li>
+  </ul>
+
+  <h2>What leaves your browser, and when</h2>
+  <p>The deterministic engine &mdash; parsing, all four scores, the tailored resume and the cover letter &mdash; runs entirely in your browser. Using it sends nothing anywhere.</p>
+  <p>Your resume text and the job description are sent to an AI provider <strong>only when you click an AI action</strong>. That is the only path off your machine, and it is per click, never in the background.</p>
+  <p>Be precise about the route, because it matters: those requests do <em>not</em> go from your browser straight to the AI provider. They pass through this app&rsquo;s own server function, which then calls the provider. That is true whether the built-in provider chain answers or you supplied your own API key &mdash; in the bring-your-own-key case your key travels in the request body and is used for that one call, never stored and never logged, but it does transit our function. The provider&rsquo;s own handling of the text is governed by their terms, not ours. If that route is unacceptable for a document you hold, use the deterministic engine, which never leaves your browser at all.</p>
+
+  <h2>What we do not do</h2>
+  <ul>
+    <li>No analytics. No tracking pixels, no session recording, no third-party scripts watching you.</li>
+    <li>No advertising, and no sale or sharing of your data with anyone.</li>
+    <li>No profiling of your job search, and no email marketing off the back of it.</li>
+  </ul>
+
+  <h2>Your data is yours to take or destroy</h2>
+  <p>You can export your data and delete your account from inside the app. Deleting removes the account row; clearing your browser storage removes the local copy. There is no retention scheme designed to keep hold of you.</p>
+
+  <h2>The code is open</h2>
+  <p>If you would rather verify than trust a page, the source is public at <a href="https://github.com/prometheus-18/Apply-copilot">github.com/prometheus-18/Apply-copilot</a>. Questions, corrections and privacy concerns are best raised as a GitHub issue on that repository &mdash; that is also the fastest way to reach the maintainer.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes materially, the updated version will be published on this page. Continuing to use the app after a change means the current version applies.</p>
+
+  <div class="cta">
+    <a class="btn" href="../">Open Apply Copilot &mdash; free</a>
+    <p class="fine">See also the <a href="../terms/">terms of use</a>.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="fwrap">
+    <a href="../">Apply Copilot</a>
+    <a href="../privacy/">Privacy</a>
+    <a href="../terms/">Terms</a>
+    <a href="https://github.com/prometheus-18/Apply-copilot">GitHub</a>
+    <p class="fnote">Free, client-side, no tracking. Your resume data stays in your browser and your own account row.</p>
+  </div>
+</footer>
+</body>
+</html>

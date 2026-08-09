@@ -14,6 +14,18 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23ff6e3c'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23ff4c24'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'15'%20fill%3D'%23161616'%2F%3E%3Crect%20x%3D'3.5'%20y%3D'3.5'%20width%3D'57'%20height%3D'57'%20rx%3D'12.5'%20fill%3D'url(%23g)'%2F%3E%3Cpath%20d%3D'M32%2014%20L15%2050%20M32%2014%20L49%2050%20M22.5%2039%20L41.5%2039'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-width%3D'7'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E">
 <meta name="theme-color" content="#0b0b0f">
 <meta name="description" content="Turn one truthful résumé into a tailored, ATS-clean application package — honest fit score, custom résumé and cover letter as real vector PDFs.">
+<link rel="canonical" href="https://prometheus-18.github.io/Apply-copilot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Apply Co-Pilot">
+<meta property="og:title" content="Apply Co-Pilot — your résumé, tailored to any job">
+<meta property="og:description" content="Upload one résumé, paste a job description: four honest scores you can click into, a tailored résumé and cover letter as real vector PDFs. Free, private, nothing invented.">
+<meta property="og:url" content="https://prometheus-18.github.io/Apply-copilot/">
+<meta property="og:image" content="https://prometheus-18.github.io/Apply-copilot/thumbnail.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Apply Co-Pilot — your résumé, tailored to any job">
+<meta name="twitter:description" content="Four honest, explainable scores. A tailored résumé and cover letter that never invent a fact. Free and private.">
+<meta name="twitter:image" content="https://prometheus-18.github.io/Apply-copilot/thumbnail.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Apply Co-Pilot","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://prometheus-18.github.io/Apply-copilot/","description":"Upload one master résumé, paste a job description, and get four honest explainable scores plus a tailored résumé and cover letter as real vector PDFs. Runs entirely in your browser and never invents facts.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
@@ -23,6 +35,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.23/dist/lenis.min.js" integrity="sha384-iiCtod6ZId6zT42Bar9EFXNKZh8X4VliWYWFOuY3/t1AxCvLejXExXcbluoc57CJ" crossorigin="anonymous" onerror="window.__noLenis=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" integrity="sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R" crossorigin="anonymous" onerror="window.__no3d=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.1/dist/umd/supabase.js" integrity="sha384-0x8XPoHt08aHZj+RHs8ojmhZ5IDsTLjPgblgWdriayWriqv9dic3Vkv1K2+UqgZV" crossorigin="anonymous" onerror="window.__noSupabase=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" integrity="sha384-/cXAMbzovUIKbBERjPmR3SnPTh8siWr5lsvFYj1Uq4XP0yaJUZJmsh0YXyGv5P0y" crossorigin="anonymous" onerror="window.__noMammoth=1"></script>
 <style>
   /* ============================================================================================
      Apply Co·Pilot — design system: v8 "realistic" dark (a token repoint of the v7 warm-editorial structure)
@@ -529,6 +542,43 @@
     #inJD{max-height:44svh}
     #pane-trk div[style*="overflow"]{-webkit-overflow-scrolling:touch}
   }
+  /* ===== v13 — four-score strip + evidence chips + bullet intelligence (tokens only, no literals) ===== */
+  .scstrip{display:flex;gap:10px;flex-wrap:wrap}
+  .scstrip .scorecard{flex:1 1 150px;min-width:0;padding:12px 14px}
+  .scstrip .score-big{font-size:30px}
+  .scstrip .sm{margin-top:7px;padding:3px 10px}
+  .kchip.evc{cursor:pointer}
+  /* ===== v13 — light workspace (.lite) inside the dark frame ========================================
+     The print-block mechanism (repoint tokens; ~90% of rules follow), scoped to a class. The hero, nav
+     and footer keep the v12 dark space identity; the nine working sections carry class="step lite", and
+     the four JS-created popups get className="lite" at their creation sites. Mono wells (#mPreview /
+     #runLog / .runlog) deliberately KEEP the dark terminal chrome inside the light workspace. Soft
+     shadows exist ONLY here (the dark frame stays shadow-free; :root declares the tokens as none for
+     the [26] var census). Every colour pair below is AA-gated computationally by stress_pro [41]. */
+  :root{--shadow-sm:none;--shadow-md:none}
+  .lite{ color-scheme:light;
+    --canvas:#f7f7f9;--soft:#ffffff;--cream:#efeff3;--cream-strong:#e6e6ec;
+    --ink:#16161d;--bodyc:#3c3c46;--body-strong:#26262e;--muted:#63636f;--muted-soft:#6e6e7a;
+    --hair:#dcdce3;--hair-soft:#e7e7ed;--scroll-th:#c9c9d2;--scroll-th-hi:#adadbb;
+    --coral:#a9583e;--coral-act:#8f4630;--on-acc:#ffffff;--coral-dis:#e6e6ec;
+    --teal:#1d6b5d;--amber:#7d5a0c;--succ:#1d6b3d;--warn:#7d5a0c;--err:#a02020;
+    --have:#1d6b3d;--have-soft:rgba(29,107,61,.10);--have-ln:rgba(29,107,61,.45);
+    --btn-ln:#b9b9c6;
+    /* literal-valued legacy aliases MUST be repointed by hand — the var()-chained ones (--card, --mut)
+       resolve through their new targets for free, but these carry hard hex and would keep the dark fill.
+       --well is the input/select/textarea surface: leaving it near-black made every dropdown in the
+       light workspace unreadable (caught in a real screenshot, not by a rule). */
+    --well:#ffffff;
+    /* --dark/--dark-el/--dark-soft/--on-dark are NOT repointed on purpose: they paint #runLog and
+       #mPreview, and the terminal-chrome well reads as deliberate craft on the light surface. */
+    --acc:#a9583e;--acc-soft:rgba(169,88,62,.10);
+    --positive:#1d6b3d;--positive-soft:rgba(29,107,61,.10);--warning:#7d5a0c;--warning-soft:rgba(125,90,12,.12);
+    --shadow-sm:0 1px 2px rgba(16,16,24,.06),0 1px 1px rgba(16,16,24,.04);
+    --shadow-md:0 4px 18px rgba(16,16,24,.07),0 1px 3px rgba(16,16,24,.05);
+    background:var(--canvas);color:var(--bodyc);
+  }
+  .lite .panel{background:var(--soft);box-shadow:var(--shadow-md)}
+  .lite .box,.lite .actionCluster{box-shadow:var(--shadow-sm)}
   @media print{
     /* the page inverts by REPOINTING tokens — ~90% of chrome rules read them, so no per-rule print CSS */
     :root{--canvas:#fff;--soft:#fff;--cream:#fff;--cream-strong:#efefef;--coral-dis:#efefef;--well:#fff;--dark:#fff;--dark-el:#fff;--dark-soft:#fff;
@@ -550,7 +600,7 @@
     <div class="nlinks">
       <a role="button" tabindex="0" data-enter="tab" data-t="mr" data-act="tab" data-arg="mr">Master résumé</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="job" data-act="tab" data-arg="job">Job</a>
-      <a role="button" tabindex="0" data-enter="tab" data-t="kw" data-act="tab" data-arg="kw">ATS score</a>
+      <a role="button" tabindex="0" data-enter="tab" data-t="kw" data-act="tab" data-arg="kw">Scores</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="cv" data-act="tab" data-arg="cv">Résumé</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="cl" data-act="tab" data-arg="cl">Cover letter</a>
       <a role="button" tabindex="0" data-enter="tab" data-t="out" data-act="tab" data-arg="out">Outreach</a>
@@ -623,15 +673,15 @@
   </section>
 
   <!-- MASTER -->
-  <section class="step" id="pane-mr"><div class="wm reveal" aria-hidden="true">Master</div><div class="panel reveal">
+  <section class="step lite" id="pane-mr"><div class="wm reveal" aria-hidden="true">Master</div><div class="panel reveal">
     <div class="seclabel">⓪ · Master résumé</div>
     <div id="mEmpty">
       <div class="banner"><b>Start with one source of truth.</b> Upload your résumé or paste its source once; every job then gets a tailored, ATS-clean version. A LaTeX master stays verbatim, so tailored bullets can splice back into your .tex for Overleaf. No extra forms or AI keys required.</div>
       <div class="mgrid">
         <div class="drop">
           <div class="dlab">⬆ Upload a file</div>
-          <div style="margin:7px 0"><b>Upload your résumé</b><br><span class="hint">PDF · TXT · LaTeX .tex (from Overleaf)</span></div>
-          <input type="file" id="mFileIn" accept=".pdf,.txt,.tex" data-chg="resumeFile" aria-label="Upload your résumé file" style="max-width:320px;margin:0 auto">
+          <div style="margin:7px 0"><b>Upload your résumé</b><br><span class="hint">PDF · DOCX · TXT · LaTeX .tex (from Overleaf)</span></div>
+          <input type="file" id="mFileIn" accept=".pdf,.docx,.txt,.tex" data-chg="resumeFile" aria-label="Upload your résumé file" style="max-width:320px;margin:0 auto">
         </div>
         <div class="mor">or</div>
         <div class="drop mpaste">
@@ -656,7 +706,7 @@
   </div></section>
 
   <!-- JOB -->
-  <section class="step" id="pane-job"><div class="wm reveal" aria-hidden="true">Target</div><div class="panel reveal">
+  <section class="step lite" id="pane-job"><div class="wm reveal" aria-hidden="true">Target</div><div class="panel reveal">
     <div class="seclabel">◆ · Paste the job</div>
     <div class="frm">
       <div><label class="fld" for="inCompany">Company</label><input type="text" id="inCompany" placeholder="e.g. ProcDNA"></div>
@@ -669,19 +719,29 @@
   </div></section>
 
   <!-- FIT -->
-  <section class="step" id="pane-kw"><div class="wm reveal" aria-hidden="true">Verdict</div><div class="panel reveal">
-    <div class="seclabel">① · ATS Score</div>
-    <div id="kwEmpty" class="empty">Set your master (⓪), paste a JD (◆), hit <b>Run analysis</b>. Your <b>honest current score</b> shows here first.</div>
+  <section class="step lite" id="pane-kw"><div class="wm reveal" aria-hidden="true">Verdict</div><div class="panel reveal">
+    <div class="seclabel">① · Scores</div>
+    <div id="kwEmpty" class="empty">Set your master (⓪), paste a JD (◆), hit <b>Run analysis</b>. Your <b>honest scores</b> show here first — job match, ATS readiness, evidence coverage, recruiter readiness.</div>
     <div id="kwRun" style="display:none">
       <div class="box" style="margin-bottom:0">
-        <h5><span>// Analysis in progress</span><span class="chip"><i class="dot"></i>Running</span></h5>
+        <h5><span id="runHead">// Analysis in progress</span><span class="chip" id="runChip"><i class="dot"></i>Running</span></h5>
         <div class="runlog mono" id="runLog" aria-live="polite"></div>
       </div>
     </div>
     <div id="kwBody" style="display:none">
-      <div class="row" style="gap:14px;align-items:stretch">
-        <div class="scorecard current"><div class="label">Original · current résumé</div><div class="score-big" id="scoreOrig">—</div><div class="meter"><i id="barOrig"></i></div></div>
-        <div class="scorecard projected"><div class="label">Projected · after tailoring</div><div class="score-big alt" id="scoreTail">—</div><div class="meter g"><i id="barTail"></i></div><div class="hint" id="scoreDelta" style="margin-top:4px"></div></div>
+      <!-- v13 four-score strip — every number deterministic, every number explainable. "ATS Score" is
+           deliberately gone: no employer ATS produces or exposes a universal score, so we don't pretend. -->
+      <div class="scstrip" id="scoreStrip">
+        <div class="scorecard sc4"><div class="label">Job match</div><div class="score-big" id="scMatch">—</div><button class="sm ghost" data-act="whyScore" data-arg="match" title="Résumé ↔ JD alignment — keywords, seniority, structure, placement, with knockouts">Why?</button></div>
+        <div class="scorecard sc4"><div class="label">ATS readiness</div><div class="score-big" id="scAts">—</div><button class="sm ghost" data-act="whyScore" data-arg="ats" title="Can software read this document? This JD plays no part in it.">Why?</button></div>
+        <div class="scorecard sc4"><div class="label">Evidence coverage</div><div class="score-big" id="scEv">—</div><button class="sm ghost" data-act="whyScore" data-arg="ev" title="How many of the JD's demands are backed by actual evidence in your résumé">Why?</button></div>
+        <div class="scorecard sc4"><div class="label">Recruiter readiness</div><div class="score-big" id="scRec">—</div><button class="sm ghost" data-act="whyScore" data-arg="rec" title="The 10-second human scan — metrics, clarity, progression, credibility">Why?</button></div>
+      </div>
+      <div class="hint" id="scoreDisc" style="margin-top:7px">These are <b>Apply Copilot scores</b> — computed in your browser from this JD and your résumé, and explainable line by line. No employer's ATS produces or exposes a universal score.</div>
+      <div class="box" id="whyBox" style="display:none;margin-top:9px"></div>
+      <div class="row" style="gap:14px;align-items:stretch;margin-top:11px">
+        <div class="scorecard current"><div class="label">Job match · your current résumé</div><div class="score-big" id="scoreOrig">—</div><div class="meter"><i id="barOrig"></i></div></div>
+        <div class="scorecard projected"><div class="label">Job match · after tailoring</div><div class="score-big alt" id="scoreTail">—</div><div class="meter g"><i id="barTail"></i></div><div class="hint" id="scoreDelta" style="margin-top:4px"></div></div>
       </div>
       <div class="hint" id="scoreNote" style="margin-top:9px"></div>
       <div id="koBox"></div>
@@ -690,6 +750,7 @@
       <div class="box"><h5>✓ Required — matched in your résumé</h5><div id="kwReqHave"></div></div>
       <div class="box"><h5>✗ Required — in the JD, missing from your résumé · add only if genuinely true</h5><div id="kwReqMiss"></div></div>
       <div class="box"><h5>＋ Preferred / nice-to-have</h5><div id="kwPref"></div></div>
+      <div class="box" id="evDetail" style="display:none"></div>
       <div class="box" id="recBox" style="display:none"><h5>// Tips to raise your score</h5><ol id="kwRecs" style="margin:0;padding-left:18px"></ol></div>
       <div class="hint" id="aiKwMsg" style="display:none;margin:8px 0 0"></div>
       <div class="hint" id="recNote" style="display:none;color:var(--acc);margin:6px 0">✓ Accepted keywords will be woven into your résumé when you view it.</div>
@@ -698,16 +759,22 @@
   </div></section>
 
   <!-- RESUME -->
-  <section class="step" id="pane-cv"><div class="wm reveal" aria-hidden="true">Résumé</div><div class="panel reveal">
+  <section class="step lite" id="pane-cv"><div class="wm reveal" aria-hidden="true">Résumé</div><div class="panel reveal">
     <div class="seclabel">② · Custom résumé</div>
     <div id="cvEmpty" class="empty">Set your master (⓪) and run analysis to see your custom résumé here.</div>
     <div id="cvBody" style="display:none">
       <div class="doc-toolbar"><div class="doc-context">Custom CV · <b id="cvFor">—</b></div>
-        <div class="doc-actions"><div class="actionCluster"><select id="cvTpl" data-chg="cvTpl" title="Résumé template. Classic ATS is the pure-black, no-accent, no-table convention shared by the Fortune-500 résumés this app is calibrated against — links stay clickable but read as underlines, so nothing depends on colour. Gold is the accented LaTeX look."><option value="classic">Template: Classic ATS (black)</option><option value="gold">Template: Gold (accent)</option></select><select id="cvFit" data-chg="cvFit" title="Page fit — 'keep everything' applies no page-fit trimming (the PDF flows to ~1.5 pages); '1 page' condenses, and the note below names what gets trimmed"><option value="fit1">Fit: 1 page, keep everything (auto-size)</option><option value="keep">Fit: keep everything (flow to ~1.5 pg)</option><option value="one">Fit: condense to 1 page</option><option value="two">Fit: 2 pages, full size</option></select><button class="sm ghost" data-act="resetResume" title="Restore the résumé as originally generated — discards AI rewrites and manual edits">↺ Original</button></div><div class="actionCluster"><button class="sm ghost" data-act="aiImproveAll" title="Improves your first ~12 bullets + the summary, with an AI self-critique pass — facts locked. Your master is not uploaded.">✦ Improve (quick)</button><button class="sm ghost" data-act="aiTailorJD" title="One AI pass over the whole résumé — summary + bullets rewritten toward this JD, grounded in your master; facts locked">✦ Tailor to JD</button><button class="sm ghost" data-act="aiAudit" title="Three AI reviewers in one pass — ATS, recruiter, hiring manager. Scores, missing hiring signals (marked supported-by-your-master or not), per-bullet fixes. Critique only — changes nothing.">🔬 Audit</button><button class="sm ghost" id="cmpBtn" data-act="cvCompare" title="Toggle — shows your parsed master beside the generated résumé so you can see exactly what changed. Collapses the ⌘ LaTeX Studio, which needs the same two columns.">⇆ vs master</button><button class="sm ghost" id="editBtn" data-act="edit" data-arg="resumeDoc" title="Edit any line in place; while editing, click a line for the ✦ AI edit popup">✎ Edit</button></div><div class="actionCluster"><button class="sm primary" data-act="downloadResume" title="Real vector PDF — clickable links, selectable text, no watermark">⬇ Download PDF</button><button class="sm ghost" data-act="copyDoc" data-arg="resumeDoc">Copy text</button><button class="sm ghost" id="texDlBtn" data-act="downloadTex" style="display:none" title="Downloads exactly what is in the ⌘ LaTeX Studio editor — compile it in Overleaf">⬇ Tailored .tex</button><button class="sm ghost" id="texCpBtn" data-act="copyTex" style="display:none" title="Copies exactly what is in the ⌘ LaTeX Studio editor">Copy LaTeX</button></div></div></div>
+        <div class="doc-actions"><div class="actionCluster"><select id="cvTpl" data-chg="cvTpl" title="Résumé template. Classic ATS is the pure-black, no-accent, no-table convention shared by the Fortune-500 résumés this app is calibrated against — links stay clickable but read as underlines, so nothing depends on colour. Gold is the accented LaTeX look."><option value="classic">Template: Classic ATS (black)</option><option value="gold">Template: Gold (accent)</option></select><select id="cvFit" data-chg="cvFit" title="Page fit — 'keep everything' applies no page-fit trimming (the PDF flows to ~1.5 pages); '1 page' condenses, and the note below names what gets trimmed"><option value="fit1">Fit: 1 page, keep everything (auto-size)</option><option value="keep">Fit: keep everything (flow to ~1.5 pg)</option><option value="one">Fit: condense to 1 page</option><option value="two">Fit: 2 pages, full size</option></select><button class="sm ghost" data-act="resetResume" title="Restore the résumé as originally generated — discards AI rewrites and manual edits">↺ Original</button></div><div class="actionCluster"><button class="sm ghost" data-act="aiImproveAll" title="Improves your first ~12 bullets + the summary, with an AI self-critique pass — facts locked. Your master is not uploaded.">✦ Improve (quick)</button><button class="sm ghost" data-act="aiTailorJD" title="One AI pass over the whole résumé — summary + bullets rewritten toward this JD, grounded in your master; facts locked">✦ Tailor to JD</button><button class="sm ghost" data-act="aiPipeline" title="Three AI passes with your review in the middle: read the JD &amp; draft a plan (you approve it) → tailor to the plan → three-lens audit. Costs 3 AI actions; every truth guardrail stays on.">✦ Deep tailor (3-pass)</button><button class="sm ghost" data-act="aiAudit" title="Three AI reviewers in one pass — ATS, recruiter, hiring manager. Scores, missing hiring signals (marked supported-by-your-master or not), per-bullet fixes. Critique only — changes nothing.">🔬 Audit</button><button class="sm ghost" id="cmpBtn" data-act="cvCompare" title="Toggle — shows your parsed master beside the generated résumé so you can see exactly what changed. Collapses the ⌘ LaTeX Studio, which needs the same two columns.">⇆ vs master</button><button class="sm ghost" id="editBtn" data-act="edit" data-arg="resumeDoc" title="Edit any line in place; while editing, click a line for the ✦ AI edit popup">✎ Edit</button></div><div class="actionCluster"><button class="sm primary" data-act="downloadResume" title="Real vector PDF — clickable links, selectable text, no watermark">⬇ Download PDF</button><button class="sm ghost" data-act="copyDoc" data-arg="resumeDoc">Copy text</button><button class="sm ghost" id="texDlBtn" data-act="downloadTex" style="display:none" title="Downloads exactly what is in the ⌘ LaTeX Studio editor — compile it in Overleaf">⬇ Tailored .tex</button><button class="sm ghost" id="texCpBtn" data-act="copyTex" style="display:none" title="Copies exactly what is in the ⌘ LaTeX Studio editor">Copy LaTeX</button></div></div></div>
       <div class="hint" id="aiCvMsg" style="display:none;margin:0 0 8px"></div>
+      <div class="hint mono" id="pipeLog" style="display:none;margin:0 0 8px"></div>
+      <div class="box" id="planBox" style="display:none;margin:0 0 10px"></div>
       <div class="hint" id="cvPages" style="display:none;margin:0 0 8px"></div>
       <div class="hint" id="cvSumSrc" style="display:none;margin:0 0 8px"></div>
       <div class="hint" id="cvLoss" style="display:none;margin:0 0 8px"></div>
+      <details class="box" id="cvIntel" style="display:none">
+        <summary style="cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)">⚖ Bullet intelligence — duplicates &amp; metric opportunities</summary>
+        <div id="cvIntelBody"></div>
+      </details>
       <div class="cvsplit" id="cvSplit">
       <details class="box" id="texStudio" style="display:none">
         <summary style="cursor:pointer;font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)">⌘ LaTeX Studio — edit &amp; compile your tailored .tex</summary>
@@ -726,7 +793,7 @@
   </div></section>
 
   <!-- COVER -->
-  <section class="step" id="pane-cl"><div class="wm reveal" aria-hidden="true">Letter</div><div class="panel reveal">
+  <section class="step lite" id="pane-cl"><div class="wm reveal" aria-hidden="true">Letter</div><div class="panel reveal">
     <div class="seclabel">③ · Cover letter</div>
     <div id="clEmpty" class="empty">Run analysis to generate a matching cover letter.</div>
     <div id="clBody" style="display:none">
@@ -739,13 +806,13 @@
   </div></section>
 
   <!-- OUTREACH -->
-  <section class="step" id="pane-out"><div class="wm reveal" aria-hidden="true">Outreach</div><div class="panel reveal">
+  <section class="step lite" id="pane-out"><div class="wm reveal" aria-hidden="true">Outreach</div><div class="panel reveal">
     <div class="seclabel">④ · LinkedIn Outreach</div>
     <div id="outEmpty" class="empty">Run analysis to build the outreach kit.</div><div id="outBody" style="display:none"></div>
   </div></section>
 
   <!-- FIND JOBS -->
-  <section class="step" id="pane-trk"><div class="wm reveal" aria-hidden="true">Tracker</div><div class="panel reveal">
+  <section class="step lite" id="pane-trk"><div class="wm reveal" aria-hidden="true">Tracker</div><div class="panel reveal">
     <div class="seclabel">⑤ · Job Tracker</div>
     <div class="row" id="trkStats" style="gap:8px;margin-bottom:8px"></div>
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="hint">Saved in your browser · export opens in <b>Excel</b> &amp; <b>Google Sheets</b>.</div><div class="row"><button class="sm ghost" data-act="copyTrk">⧉ Copy for Sheets</button><button class="sm primary" data-act="exportCSV">⬇ Export CSV</button></div></div>
@@ -753,7 +820,7 @@
   </div></section>
 
   <!-- FIND JOBS (last) -->
-  <section class="step" id="pane-find"><div class="wm reveal" aria-hidden="true">Discover</div><div class="panel reveal">
+  <section class="step lite" id="pane-find"><div class="wm reveal" aria-hidden="true">Discover</div><div class="panel reveal">
     <div class="seclabel">⑥ · Find Jobs</div>
     <div class="banner">Find more jobs like this one — open one, copy its JD, paste it in ◆ Job Description, tailor again.</div>
     <div class="frm">
@@ -764,7 +831,7 @@
   </div></section>
 
   <!-- SUPPORT -->
-  <section class="step" id="pane-support"><div class="wm reveal" aria-hidden="true">Support</div><div class="panel reveal support">
+  <section class="step lite" id="pane-support"><div class="wm reveal" aria-hidden="true">Support</div><div class="panel reveal support">
     <div class="seclabel">♥ · Support the project</div>
     <div class="blurb">Apply Co·Pilot is free and always will be. If it helped you land an interview, you can support its development — any amount, straight from any UPI app.</div>
     <div class="qrcard"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#000000" d="M4 4.5h7m2 0h5m1 0h2m1 0h3m2 0h1m2 0h7M4 5.5h1m5 0h1m2 0h3m1 0h3m1 0h2m2 0h2m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h1m3 0h2m5 0h3m4 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h4m5 0h2m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h1m3 0h2m2 0h1m2 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h2m1 0h2m2 0h2m4 0h2m3 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h4m3 0h1m3 0h4M4 12.5h1m1 0h5m2 0h1m1 0h7m2 0h1m1 0h1m3 0h5M5 13.5h1m2 0h2m3 0h2m1 0h1m6 0h6m1 0h1m3 0h3M4 14.5h1m4 0h2m1 0h5m2 0h2m4 0h1m3 0h3m2 0h2M5 15.5h1m1 0h1m5 0h2m3 0h3m3 0h2m2 0h1m1 0h2m1 0h3M4 16.5h1m3 0h1m1 0h3m1 0h1m6 0h3m1 0h2m4 0h2M5 17.5h3m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h3m1 0h2m4 0h2M7 18.5h11m3 0h2m1 0h1m3 0h1m2 0h1m2 0h2M4 19.5h4m1 0h1m4 0h1m2 0h2m1 0h1m1 0h1m2 0h1m2 0h2m1 0h1m1 0h3M5 20.5h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1m4 0h4m2 0h1m2 0h1M8 21.5h1m3 0h1m1 0h1m1 0h3m2 0h7m1 0h2m5 0h1M4 22.5h3m1 0h1m1 0h2m2 0h2m3 0h1m4 0h1m1 0h1m1 0h3m1 0h4M5 23.5h3m1 0h1m4 0h1m1 0h1m2 0h1m4 0h2m2 0h2m2 0h1m1 0h3M4 24.5h2m1 0h2m1 0h2m1 0h2m2 0h2m7 0h1m1 0h2m2 0h2m2 0h1M4 25.5h1m2 0h1m1 0h1m1 0h1m2 0h2m1 0h3m1 0h5m1 0h1m1 0h1m5 0h2M4 26.5h1m1 0h6m1 0h1m2 0h2m1 0h1m4 0h1m5 0h6M4 27.5h1m2 0h1m5 0h1m1 0h1m8 0h2m2 0h2m3 0h2m1 0h1M4 28.5h1m2 0h1m1 0h2m1 0h3m2 0h1m1 0h3m1 0h2m1 0h1m1 0h6m2 0h1M12 29.5h1m2 0h1m1 0h2m2 0h5m1 0h2m3 0h1m3 0h1M4 30.5h7m2 0h1m1 0h1m3 0h2m1 0h1m2 0h4m1 0h1m1 0h1m2 0h1M4 31.5h1m5 0h1m1 0h2m2 0h1m2 0h1m5 0h4m3 0h1m1 0h3M4 32.5h1m1 0h3m1 0h1m1 0h9m2 0h1m2 0h1m1 0h5m2 0h2M4 33.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h2m1 0h6m3 0h2m1 0h3M4 34.5h1m1 0h3m1 0h1m1 0h4m3 0h1m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1M4 35.5h1m5 0h1m2 0h3m2 0h1m1 0h1m2 0h1m1 0h2m5 0h1m1 0h1M4 36.5h7m1 0h2m2 0h1m1 0h1m1 0h3m3 0h3m1 0h1m1 0h1m2 0h1"/></svg>
@@ -773,7 +840,7 @@
     <div class="upiapps">SCAN WITH GPAY · PHONEPE · PAYTM · ANY UPI APP</div>
   </div></section>
 
-  <footer><span class="fbrand"><svg class="spike" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.05 1h1.9v22h-1.9z"/><path d="M1 11.05h22v1.9H1z"/><path d="M11.3 2h1.4v20h-1.4z" transform="rotate(45 12 12)"/><path d="M11.3 2h1.4v20h-1.4z" transform="rotate(-45 12 12)"/></svg>Apply Co·Pilot</span><span>Free &amp; open source · MIT · made with <span style="color:var(--coral)">♥</span> by Prometheus</span><a href="https://github.com/prometheus-18/Apply-copilot" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+  <footer><span class="fbrand"><svg class="spike" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.05 1h1.9v22h-1.9z"/><path d="M1 11.05h22v1.9H1z"/><path d="M11.3 2h1.4v20h-1.4z" transform="rotate(45 12 12)"/><path d="M11.3 2h1.4v20h-1.4z" transform="rotate(-45 12 12)"/></svg>Apply Co·Pilot</span><span>Free &amp; open source · MIT · made with <span style="color:var(--coral)">♥</span> by Prometheus</span><a href="https://github.com/prometheus-18/Apply-copilot" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a></footer>
 </main>
 <div id="printArea"></div>
 
@@ -804,7 +871,7 @@ window.__act({
   copyTrk:function(el){ copyTrk(el); }, exportCSV:function(){ exportCSV(); }, cpText:function(el){ cpText(el); },
   acceptTip:function(el){ acceptTip(+el.dataset.i); },
   saveLink:function(){ saveLink(); }, openLinkUrl:function(){ openLinkUrl(); }, removeLink:function(){ removeLink(); },
-  logApp:function(){ logApp(); }, delApp:function(el){ delApp(+el.dataset.i); },
+  logApp:function(){ logApp(); }, delApp:function(el){ delApp(+el.dataset.i); }, restoreApp:function(el){ restoreApp(+el.dataset.i); },
   upd:function(el){ upd(+el.dataset.i,el.dataset.k,el.value); },
   resumeFile:function(el){ onResumeFile(el); },
   aiImproveAll:function(){ if(window.aiImproveAll)window.aiImproveAll(); },
@@ -817,6 +884,7 @@ window.__act({
   mView:function(el){ setMasterView(el.dataset.arg); },
   texAi:function(el){ if(window.__texAiOpen)window.__texAiOpen(el); },
   texRegen:function(){ texRegen(); }, texOverleaf:function(){ openOverleaf(); },
+  whyScore:function(el){ whyScore(el.dataset.arg); }, evShow:function(el){ evShow(el.dataset.kw); },
 });
 /* ===== shared refinement helpers (name casing · URL safety · company/domain · cover sanitize) ===== */
 function capWord(w){ return w?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():w; }
@@ -1014,7 +1082,15 @@ function buildTailoredTex(){ if(!CUR||!isTex(M.raw))return null;
   ((base.experience)||[]).forEach((e,i)=>{ const c=((cur.experience)||[])[i]; if(c)collect(e.bullets,c.bullets); });
   ((base.projects)||[]).forEach((p,i)=>{ const c=((cur.projects)||[])[i]; if(c)collect(p.bullets,c.bullets); });
   return spliceTex(M.raw,{summary:String((cur.summary!=null?cur.summary:(CUR.cv&&CUR.cv.summary))||""),bulletMap:bm}); }
+/* v13 — light .tex preflight: brace balance (respecting \{ escapes) + placeholder scan. Warns, never
+   silently blocks — the editor buffer is the user's own work. */
+function validateTex(t){ t=String(t||""); let d=0;
+  for(let i=0;i<t.length;i++){ const ch=t[i]; if(ch==="\\"){i++;continue;} if(ch==="{")d++; else if(ch==="}"){d--; if(d<0)return "unbalanced braces";} }
+  if(d!==0)return "unbalanced braces";
+  if(/\[(?:ADD|FILL|INSERT|TODO)[^\]]*\]/i.test(t))return "a placeholder token";
+  return ""; }
 function downloadTex(){ const t=texCurrent(); if(!t){ alert("Run the analysis first — the tailored .tex needs a LaTeX master."); return; }
+  const why=validateTex(t); if(why&&!confirm("⚠ The .tex has "+why+" — it may not compile. Download anyway?"))return;
   const b=new Blob([t],{type:"application/x-tex"}),u=URL.createObjectURL(b),x=document.createElement("a"); x.href=u; x.download=fnameFor("resumeDoc")+".tex"; x.click(); URL.revokeObjectURL(u); }
 function copyTex(btn){ const t=texCurrent(); if(!t)return; cpWrite(btn,t,"LaTeX copied ✓"); }
 
@@ -1129,8 +1205,9 @@ function persist(){ try{localStorage.setItem(MKEY,JSON.stringify(M));}catch(e){}
 function masterReady(){ return !!(M.raw && M.raw.trim().length>40); }
 function setMaster(text){ M.raw=deLig(String(text||"").replace(/\r/g,"")).trim(); const p=parseResume(masterText()); M.name=(p&&p.name)||"Resume"; persist(); renderMasterUI(); updateState(); }
 async function onResumeFile(input){ const f=input.files&&input.files[0]; if(!f)return; flash("imMsg","Reading "+f.name+"…",8000);
-  try{ let t=/\.pdf$/i.test(f.name)?await extractPdfText(f):await f.text(); if(t.trim().length<40){flash("imMsg","That file looks empty — try another or paste the text.",6000);return;} setMaster(t); flash("imMsg","✓ Master set from "+f.name,4000); tab("mr"); }
-  catch(e){ flash("imMsg","Couldn't read that file — paste the text below instead.",6000); }
+  if(/\.doc$/i.test(f.name)){ flash("imMsg","Legacy .doc isn't supported — save it as .docx or PDF, or paste the text below.",7000); input.value=""; return; }   /* mammoth cannot read the old binary format; say so, never pretend */
+  try{ let t=/\.pdf$/i.test(f.name)?await extractPdfText(f):/\.docx$/i.test(f.name)?await extractDocxText(f):await f.text(); if(t.trim().length<40){flash("imMsg","That file looks empty — try another or paste the text.",6000);return;} setMaster(t); flash("imMsg","✓ Master set from "+f.name,4000); tab("mr"); }
+  catch(e){ flash("imMsg","Couldn't read that file — "+(/docx/i.test(String(e&&e.message))?"export it as PDF or paste the text below instead.":"paste the text below instead."),7000); }
   input.value="";
 }
 function setMasterFromPaste(){ const t=val("mPaste").trim(); if(t.length<40){flash("imMsg","Paste your full résumé text first.",4000);return;} setMaster(t); }
@@ -1161,7 +1238,7 @@ function renderAtsView(p){ if(!p)return '<div class="hint">Nothing parsed yet �
   const cnt=(label,arr,sample)=>'<div class="box"><h5>// '+label+' · '+(arr||[]).length+'</h5>'+((arr||[]).length?'<div class="hint">'+esc(String(sample||"").slice(0,110))+'</div>':'<span class="kchip miss">✗ none found</span>')+'</div>';
   h+=cnt("Projects",p.projects,((p.projects||[])[0]||{}).name);
   h+=cnt("Education",p.education,(((p.education||[])[0]||{}).institution)||(((p.education||[])[0]||{}).raw));
-  h+=cnt("Certifications",p.certifications,(p.certifications||[])[0]);
+  h+=cnt("Certifications",p.certifications,certText((p.certifications||[])[0]||""));
   if((p.achievements||[]).length)h+=cnt("Achievements",p.achievements,(p.achievements||[])[0]);
   if((p.publications||[]).length)h+=cnt("Publications",p.publications,(p.publications||[])[0]);
   h+='<div class="hint" style="margin-top:7px">Anything marked ✗ not found is invisible to an ATS — and to this app\'s score. Fix it in your source file and re-upload.</div>';
@@ -1190,6 +1267,26 @@ async function extractPdfText(f){ if(!window.pdfjsLib||window.__noPdfJs)throw ne
     let annots=[]; try{ annots=(await p.getAnnotations()).filter(a=>a&&a.subtype==="Link"&&(a.url||a.unsafeUrl)).map(a=>({url:a.url||a.unsafeUrl,rect:a.rect})); }catch(e){}
     out.push(mergeLinkAnnots(tc.items,annots)); }
   return out.join("\n");
+}
+/* ===== v13 DOCX ingestion — mammoth → HTML → plain text in the house conventions ===== */
+/* Pure and string-based ON PURPOSE (no DOMParser): the node test suite unit-tests it directly.
+   Mammoth's output is a small sanitized tag set (p/ul/ol/li/a/strong/em/h1-6/table/br). Hyperlinks
+   become "label (url)" — EXACTLY what mergeLinkAnnots and texToText emit, so parseResume's URL
+   recovery (contacts, projects, certObj) works on DOCX input with zero parser changes. */
+function docxHtmlToText(h){ let s=String(h||"");
+  s=s.replace(/<a[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,(m,u,t)=>{ t=t.replace(/<[^>]+>/g,"").trim(); u=String(u||"").trim();
+    return (!u||t.indexOf(u)>=0||u.charAt(0)==="#")?t:(t?t+" ("+u+")":u); });
+  s=s.replace(/<li[^>]*>/gi,"\n• ").replace(/<\/(?:p|div|li|ul|ol|h[1-6]|tr|table)>/gi,"\n").replace(/<br[^>]*>/gi,"\n");
+  s=s.replace(/<\/(?:td|th)>\s*<(?:td|th)[^>]*>/gi," · ");
+  s=s.replace(/<[^>]+>/g,"");
+  s=s.replace(/&#(\d+);/g,(m,n)=>{ const c=+n; return (c>=32&&c<=1114111)?String.fromCodePoint(c):m; }).replace(/&#x([0-9a-f]+);/gi,(m,n)=>{ const c=parseInt(n,16); return (c>=32&&c<=1114111)?String.fromCodePoint(c):m; });
+  s=s.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g," ");
+  return s.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim(); }
+async function extractDocxText(f){ if(window.__noMammoth||!window.mammoth)throw new Error("docx reader unavailable (mammoth)");
+  const r=await window.mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()});
+  const t=docxHtmlToText(r&&r.value);
+  if(!t||t.length<20)throw new Error("docx empty");
+  return t;
 }
 
 /* ===== résumé parser (handles flattened pdf text) ===== */
@@ -1551,7 +1648,7 @@ function parseResume(raw){ let t=deLig(String(raw||"")).replace(/\r\n?/g,"\n").r
     summary:tidy(denoise(sect.summary||"")).slice(0,650),
     skills, experience:parseExp(denoise(sect.experience||"")),
     projects:parseProjects(denoise(sect.projects||"")), education:parseEdu(denoise(sect.education||"")),
-    certifications:parseCerts(denoise(sect.certs||"")), achievements:parseCerts(denoise(sect.achievements||"")),
+    certifications:parseCerts(denoise(sect.certs||"")).map(certObj), achievements:parseCerts(denoise(sect.achievements||"")),
     publications:parseCerts(denoise(sect.publications||"")).slice(0,6) }; }
 
 /* ===== fit keyword bank ===== */
@@ -1670,6 +1767,9 @@ function candidateYears(exp){ const iv=[]; (exp||[]).forEach(e=>{ const p=String
 /* ===== scoring (deterministic, defensible, non-inflated) ===== */
 function zoneHits(labels,zone){ const z=" "+(zone||"").toLowerCase()+" "; if(!labels.length)return 1; let n=0;
   labels.forEach(l=>{ const syns=synsFor(l); if(syns.some(x=>synHas(x,z))||wb(l.toLowerCase().split(/[ /]/)[0],z))n++; }); return n/labels.length; }
+/* Job-match weights, extracted so they are tunable at ONE site (v13). Sum = 1. Retuning them is an
+   owner decision — they were validated against the fixture corpus; never let a UI slider touch them. */
+const MATCH_W={kw:0.50,sen:0.30,struct:0.10,zone:0.10};
 function scoreArrangement(buckets,need,have,structure,zone){
   const reqTot=buckets.reqHave.length+buckets.reqMiss.length, prefTot=buckets.prefHave.length+buckets.prefMiss.length;
   const reqCov=reqTot?buckets.reqHave.length/reqTot:1, prefCov=prefTot?buckets.prefHave.length/prefTot:1;
@@ -1678,7 +1778,7 @@ function scoreArrangement(buckets,need,have,structure,zone){
   let rankFit=1; if(need.rank>=0&&have.rank>=0){ const gap=need.rank-have.rank; rankFit=gap<=0?1:gap===1?.85:gap===2?.6:gap===3?.35:.15; }
   const seniorityFit=Math.min(yrsFit,rankFit);
   const positional=zoneHits(buckets.reqHave.concat(buckets.prefHave),zone);
-  let score=100*(0.50*kwScore+0.30*seniorityFit+0.10*structure+0.10*positional);
+  let score=100*(MATCH_W.kw*kwScore+MATCH_W.sen*seniorityFit+MATCH_W.struct*structure+MATCH_W.zone*positional);
   const ko=[]; if(need.years&&have.years<need.years*0.5){score*=0.40;ko.push("years");}
   if(need.rank>=0&&have.rank>=0&&(need.rank-have.rank)>=3){score*=0.45;ko.push("seniority");}
   if(reqTot&&reqCov<0.34){score*=0.6;ko.push("core-skills");}
@@ -1791,10 +1891,34 @@ function tailoredSummary(p,role,company,have,haveYrs,jd,cv){
   /* company-neutral on purpose: the résumé stays reusable; the company name lives in the cover letter only */
   return tidy(out); }
 function structureScore(p){ return (p.skills.length?1:0)*0.4+(p.experience.length?1:0)*0.4+((p.education.length||p.summary)?1:0)*0.2; }
+/* ===== v13 — certification objects {text,url,label}: the ONE structured item type =====
+   Everything tolerates a plain string forever (old snapshots, old code paths): consumers go through
+   certText/certUrl and never touch .text directly. parseCerts stays string-based (achievements share
+   it) — only the certifications call site maps through certObj. Re-upload idempotent by construction:
+   the PDF prints "text  Label" with a link annotation, pdf.js re-attaches "Label (url)", certObj folds
+   it back into {text,url,label} — the projLabel/[18] precedent, applied to certifications. */
+function certText(c){ return typeof c==="string"?c:String((c&&c.text)||""); }
+function certUrl(c){ return typeof c==="string"?"":(safeUrl((c&&c.url)||"")||""); }
+function certLabel(c){ const l=(c&&typeof c==="object"&&c.label)?String(c.label):""; return l&&l.length<=24?l:"Certificate"; }
+function certObj(s){ s=String(s||""); const orig=s;
+  let url="",label="",m=s.match(/([A-Za-z][A-Za-z ]{0,22})?\s*\((https?:\/\/[^\s()]+)\)/);
+  if(m){ const u=safeUrl(m[2]);
+    if(u){ url=u; const lab=(m[1]||"").trim();
+      /* only a LABEL WORD is consumed with the URL ("… Certificate (url)"); any other word before the
+         parens is content and stays ("… Foundations (url)" keeps Foundations) */
+      const lm=lab.match(/(certificate|credential|verified?|badge|view|link)s?$/i);
+      if(lm){ label=lm[0]; const st=m.index+m[0].toLowerCase().lastIndexOf(lm[0].toLowerCase());
+        s=(s.slice(0,st)+" "+s.slice(m.index+m[0].length)).replace(/\s{2,}/g," "); }
+      else{ const pi=m.index+m[0].indexOf("("); s=(s.slice(0,pi)+" "+s.slice(m.index+m[0].length)).replace(/\s{2,}/g," "); } } }
+  else{ m=s.match(/(https?:\/\/[^\s()]+)\s*$/); if(m){ const u=safeUrl(m[1]); if(u){ url=u; s=s.slice(0,m.index); } } }
+  s=cleanSep(tidy(s));
+  /* a hostile/malformed URL yields url:"" and the ORIGINAL text stays — never destroy user content */
+  if(url&&s)return {text:s,url:url,label:label||"Certificate"};
+  return s||orig; }
 function serialize(cv){ const sk=(cv.skills||[]).map(g=>g.group+" "+(g.items||[]).join(" ")).join(" ");
   const ex=(cv.experience||[]).map(e=>e.role+" "+e.org+" "+(e.bullets||[]).join(" ")).join(" ");
   const pj=(cv.projects||[]).map(p=>p.name+" "+p.tech+" "+(p.bullets||[]).join(" ")).join(" ");
-  return [cv.summary,sk,ex,pj,(cv.education||[]).map(e=>e.raw||(e.institution+" "+e.degree)).join(" "),(cv.certifications||[]).join(" ")].join(" "); }
+  return [cv.summary,sk,ex,pj,(cv.education||[]).map(e=>e.raw||(e.institution+" "+e.degree)).join(" "),(cv.certifications||[]).map(certText).join(" ")].join(" "); }
 function zoneOf(cv){ return (cv.summary||"")+" "+(cv.skills||[]).map(g=>(g.items||[]).join(" ")).join(" "); }
 function analyze(company,role,jd){ const parsed=parseResume(masterText()); if(!parsed)return null;
   const jt=jdTokens(jd); const buckets=bucketSkills(jd,masterText());
@@ -1820,7 +1944,9 @@ function analyze(company,role,jd){ const parsed=parseResume(masterText()); if(!p
   /* flags are advisory — a throw here must never take down the analysis (run() calls this inside a
      setTimeout, where an exception would kill the staged animation with no error surfaced) */
   let flags=[]; try{ flags=detFlags(parsed,need,have,buckets); }catch(e){ flags=[]; }
-  return {company,role,cv,parsed,buckets,need,have,orig,tail,recs:detRecs(buckets),flags:flags,cover:detCover(company,role,cv,buckets)}; }   /* v6: `parsed` powers the content-loss ribbon */
+  /* v13 four-score strip + evidence map — advisory scorers, same defensive posture as the flags */
+  let atsr=null,recr=null,ev=null; try{ atsr=atsReadiness(parsed,masterText()); recr=recReadiness(parsed,flags); ev=evidenceMap(buckets,jd,cv); }catch(e){}
+  return {company,role,cv,parsed,buckets,need,have,orig,tail,recs:detRecs(buckets),flags:flags,atsr,recr,ev,cover:detCover(company,role,cv,buckets)}; }   /* v6: `parsed` powers the content-loss ribbon */
 /* ===== red flags — what a hiring manager spots in the first ten seconds (deterministic) =====
    Every flag is computed from data the app has ALREADY parsed or scored: the dates the résumé itself
    states, its own bullet/digit counts, and the JD's own demands. Nothing is inferred about the person
@@ -1907,6 +2033,122 @@ function detRecs(b){ const r=[];
   r.push({t:"Add numbers (%, ₹/$, time, volume) to bullets that don't have them — fix inline with ✎ Edit."});
   r.push({t:"Mirror the JD's exact tool/skill names, and list each skill once in Skills and again inside a bullet."});
   return r; }
+/* ===== v13 — the four-score strip (all deterministic; AI never touches these numbers) =====
+   "ATS Score" is gone as a name: no employer ATS exposes a universal score, so each number now says
+   what it actually measures. Job match = scoreArrangement, mechanics untouched. The scorers below are
+   pure functions over data analyze() already produces; atsReadiness is JD-INDEPENDENT by construction
+   (same master, same score, any job — [32] pins it) and nothing here ever mutates its input. */
+function atsReadiness(p,text){ p=p||{}; text=String(text||""); const C=[],add=(k,label,v,fix)=>C.push({k,label,v:clamp(v,0,1),fix});
+  const exp=(p.experience||[]),bl=[].concat.apply([],exp.map(e=>e.bullets||[]).concat((p.projects||[]).map(x=>x.bullets||[])));
+  const keep=serialize(p).replace(/\s+/g," ").length,rawn=text.replace(/\s+/g," ").length;
+  add("extract","Text extraction & retention",rawn?Math.min(1,(keep/rawn)/0.55):0,"Parts of the document didn't survive parsing — check ⓪ → 🔍 What an ATS sees and simplify the layout (no tables, columns or graphics).");
+  add("heads","Standard sections found",[p.summary,(p.skills||[]).length,exp.length,(p.education||[]).length].filter(Boolean).length/4,"Use conventional headings — Summary, Skills, Experience, Education — so parsers can anchor each section.");
+  const dated=exp.map(roleSpan).filter(Boolean); let chron=1; for(let i=1;i<dated.length;i++)if(dated[i][0]>dated[i-1][0]){chron=0;break;}
+  add("chron","Chronological order",exp.length<2?1:chron,"List roles newest-first — parsers and recruiters both assume reverse-chronological order.");
+  add("contact","Contact information",((p.name?1:0)+(p.email?1:0)+((p.phone||p.linkedin)?1:0))/3,"Put name, email and phone/LinkedIn on the first lines — a parser that can't find contacts drops the application.");
+  add("roles","Role · company · dates parse",exp.length?exp.filter(e=>e.role&&e.org&&String(e.dates||"").trim()).length/exp.length:1,"Every role needs a title, an organisation and a Month Year – Month Year range on one clear line.");
+  const lk=[p.linkedin,p.github,p.website].filter(Boolean);
+  add("links","Hyperlink safety",lk.length?lk.filter(u=>!!safeUrl(u)).length/lk.length:1,"Use full https:// URLs for LinkedIn/GitHub — malformed links break parsers and humans alike.");
+  add("fmt","Formatting simplicity",bl.length?1-bl.filter(b=>/[─-▟]|[●○◦▪]|_{3,}|\|{2,}/.test(b)).length/bl.length:1,"Decorative glyphs, rating bars and multi-column artifacts confuse extraction — keep the source file plain.");
+  add("bullets","Bullet consistency",bl.length?bl.filter(b=>{const w=wn(b);return w>=6&&w<=40;}).length/bl.length:0.6,"Aim for 6–40-word bullets — fragments and paragraphs both parse (and read) badly.");
+  add("layout","Layout sanity",(exp.length?0.5:0)+((p.skills||[]).length?0.3:0)+(bl.length?0.2:0),"A résumé needs Experience, Skills and real bullets — a hole here usually means the layout hid content from the parser.");
+  const W={extract:0.25,heads:0.15,chron:0.10,contact:0.10,roles:0.10,links:0.10,fmt:0.10,bullets:0.05,layout:0.05};
+  const why=C.slice().sort((a,b)=>a.v-b.v).filter(c=>c.v<0.999).slice(0,5).map(c=>({t:c.label+" — "+Math.round(c.v*100)+"%",f:c.fix}));
+  return {score:Math.round(clamp(100*C.reduce((s,c)=>s+(W[c.k]||0)*c.v,0),0,99)),checks:C,why}; }
+function recReadiness(p,flags){ p=p||{}; const exp=(p.experience||[]),bl=[].concat.apply([],exp.map(e=>e.bullets||[]).concat((p.projects||[]).map(x=>x.bullets||[])));
+  let s=55; const why=[];
+  const md=bl.length?bl.filter(b=>/\d/.test(b)).length/bl.length:0; s+=Math.round(12*md);
+  if(md<0.5)why.push({t:"Only "+Math.round(md*100)+"% of bullets carry a number",f:"Add the real %, count or time saved to your strongest bullets — numbers are what a ten-second scan anchors on."});
+  const sw=wcount(p.summary||"");
+  if(p.summary&&sw<200)s+=8; else why.push({t:p.summary?"Summary runs past 200 words":"No summary at the top",f:p.summary?"Trim it — the top third gets ten seconds, not two minutes.":"The generated résumé writes one from your own material — send that version."});
+  const longB=bl.filter(b=>wn(b)>40).length;
+  if(!longB)s+=8; else why.push({t:longB+" bullet"+(longB>1?"s run":" runs")+" past 40 words",f:"Long bullets get skipped whole — ② already splits them; check ⇆ vs master."});
+  const ranked=exp.map(e=>({sp:roleSpan(e),r:rankOf(e.role||"")})).filter(x=>x.sp&&x.r>=0).sort((a,b)=>a.sp[0]-b.sp[0]);
+  let prog=1; for(let i=1;i<ranked.length;i++)if(ranked[i].r<ranked[i-1].r){prog=0;break;}
+  if(ranked.length>=2&&prog)s+=8; else if(ranked.length>=2)why.push({t:"Title progression reads flat or downward",f:"Surface the growth inside the bullets — scope, ownership, team size — where the titles don't show it."});
+  if(exp.length&&exp.every(e=>String(e.dates||"").trim()))s+=9; else why.push({t:"Roles without dates",f:"Undated roles read as something being hidden — add Month Year ranges in your source file."});
+  let pen=0; (flags||[]).forEach(f=>{pen+=f.s>=7?8:4;}); s-=Math.min(30,pen);
+  (flags||[]).slice(0,2).forEach(f=>{ if(why.length<5)why.push({t:f.t,f:f.f}); });
+  return {score:Math.round(clamp(s,5,95)),why:why.slice(0,5)}; }
+/* ===== v13 — evidence coverage: which of the JD's demands are backed by ACTUAL résumé evidence =====
+   Verdicts: MATCHED = the term shows up in a bullet / project tech / the summary (proven in use) ·
+   PARTIAL = listed in Skills only, or the résumé owns a sibling tool (nearMiss, valued 0.35 — an ATS
+   literal scan still fails it) · MISSING = nothing. Weighted by tier (required 1.0 / preferred 0.4)
+   × JD repetition (×1.25 at 2 hits, ×1.5 at 3+) so "don't treat all keywords equally" is structural.
+   Pure functions — never mutate buckets/cv; verdicts come from bucketSkills, never overwritten. */
+function kwFreq(label,J){ const syns=(synsFor(label)||[]).concat([String(label).toLowerCase()]);
+  for(const x of syns){ if(!x)continue; const q=String(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    try{ const m=String(J||"").match(new RegExp("(?:^|[^a-z0-9+#])"+q,"gi")); if(m&&m.length)return m.length; }catch(e){} }
+  return 0; }
+function kwWeight(label,tier,J){ const f=kwFreq(label,J); return (tier==="req"?1:0.4)*(f>=3?1.5:f===2?1.25:1); }
+function evidenceFor(label,jd,cv){ cv=cv||{}; const src=String(jd||""),J=" "+src.toLowerCase()+" ";
+  const syns=(synsFor(label)||[]).concat([String(label).toLowerCase()]).filter(Boolean);
+  let q=""; for(const x of syns){ const h=synFind(x,J); if(h){ const i=Math.max(0,h.i-1);
+    const a=Math.max(src.lastIndexOf(".",Math.max(0,i-1)),src.lastIndexOf("\n",Math.max(0,i-1)))+1;
+    let b=src.slice(i).search(/[.\n]/); b=b<0?src.length:i+b;
+    q=tidy(src.slice(a,Math.min(b+1,a+260))); break; } }
+  const has=s=>{ const hay=" "+String(s||"").toLowerCase()+" "; return syns.some(x=>synHas(x,hay)); };
+  const hits=[];
+  if(has(cv.summary))hits.push({loc:"Summary",text:tidy(String(cv.summary||"")).slice(0,160)});
+  (cv.skills||[]).forEach(g=>{ (g.items||[]).forEach(it=>{ if(hits.length<4&&has(it))hits.push({loc:"Skills · "+cleanSep(String(g.group||"Skills")),text:tidy(String(it))}); }); });
+  (cv.experience||[]).forEach(e=>{ (e.bullets||[]).forEach((bb,j)=>{ if(hits.length<4&&has(bb))hits.push({loc:cleanSep(String(e.org||e.role||"Role"))+" · bullet "+(j+1),text:tidy(String(bb)).slice(0,180)}); }); });
+  (cv.projects||[]).forEach(pj=>{ if(hits.length<4&&has(pj.tech))hits.push({loc:cleanSep(String(pj.name||"Project"))+" · tech",text:tidy(String(pj.tech)).slice(0,120)});
+    (pj.bullets||[]).forEach((bb,j)=>{ if(hits.length<4&&has(bb))hits.push({loc:cleanSep(String(pj.name||"Project"))+" · bullet "+(j+1),text:tidy(String(bb)).slice(0,180)}); }); });
+  return {q,hits}; }
+function evidenceMap(buckets,jd,cv){ buckets=buckets||{}; const J=" "+String(jd||"").toLowerCase()+" ",rows=[];
+  const push=(kw,tier,have)=>{ const w=kwWeight(kw,tier,J),ev=evidenceFor(kw,jd,cv);
+    if(have){ const strong=ev.hits.some(h=>/bullet|tech|Summary/.test(h.loc));
+      rows.push({kw,tier,verdict:strong?"MATCHED":"PARTIAL",v:strong?1:0.5,w,note:strong?"":"listed in Skills, but no bullet shows it in use — weave it into a real bullet if you can",ev}); }
+    else{ const nm=(buckets.nearMiss||[]).find(x=>x.want===kw);
+      rows.push({kw,tier,verdict:nm?"PARTIAL":"MISSING",v:nm?0.35:0,w,note:nm?"closest real evidence: "+nm.got+" — a keyword scan still looks for the exact word":"no supporting evidence in your résumé — add it only if genuinely true",ev}); } };
+  (buckets.reqHave||[]).forEach(k=>push(k,"req",true)); (buckets.prefHave||[]).forEach(k=>push(k,"pref",true));
+  (buckets.reqMiss||[]).forEach(k=>push(k,"req",false)); (buckets.prefMiss||[]).forEach(k=>push(k,"pref",false));
+  const tw=rows.reduce((s,r)=>s+r.w,0);
+  return {score:tw?Math.round(clamp(100*rows.reduce((s,r)=>s+r.w*r.v,0)/tw,0,99)):0,rows}; }
+/* ===== v13 — bullet intelligence: semantic near-duplicates + the metric inventory =====
+   ADVISORY ONLY. These read the generated cv and never write it — normBullets (inside analyze) stays
+   the only bullet mutator, and no placeholder text ever enters the document ([35] pins both). */
+const BQ_TAGS=[["impact",/[%₹$€]|\b(revenue|growth|reduc|sav(?:ed|ing)|improv|increas|decreas|uplift|conversion)\b/i],
+  ["scale",/\b\d[\d,.]*\s*(?:\+|k|m|million|lakh|crore)?\s*(?:records?|rows?|users?|customers?|clients?|datasets?|sources?|channels?|metrics?|dashboards?|reports?|markets?|transactions?|requests?|stakeholders?)\b/i],
+  ["ownership",/\b(led|owned|drove|managed|headed|initiated|founded|directed)\b/i],
+  ["quality",/\b(accura|validat|quality|error|consisten|integrity|test(?:ed|ing)?|audit)\b/i],
+  ["influence",/\b(stakeholders?|present(?:ed|ations?)?|collaborat|partner(?:ed|ing)?|cross[- ]functional|communicat|advis)\b/i],
+  ["technical",/\b(built|developed|engineered|implemented|designed|automated|coded|deployed|architected|migrated)\b/i]];
+function bulletQ(bb){ for(const [k,re] of BQ_TAGS)if(re.test(bb))return k; return "general"; }
+function bulletToks(bb){ return new Set((String(bb||"").toLowerCase().match(/[a-z][a-z+#.]{2,}/g)||[]).filter(x=>!SKILL_STOP.has(x))); }
+function dedupFlags(cv){ cv=cv||{}; const all=[];
+  (cv.experience||[]).forEach(e=>(e.bullets||[]).forEach(bb=>all.push({loc:cleanSep(String(e.org||e.role||"Role")),b:bb,q:bulletQ(bb),tk:bulletToks(bb)})));
+  (cv.projects||[]).forEach(pp=>(pp.bullets||[]).forEach(bb=>all.push({loc:cleanSep(String(pp.name||"Project")),b:bb,q:bulletQ(bb),tk:bulletToks(bb)})));
+  const out=[];
+  for(let i=0;i<all.length&&out.length<6;i++)for(let j=i+1;j<all.length&&out.length<6;j++){ const A=all[i],B=all[j]; if(A.tk.size<3||B.tk.size<3)continue;
+    let inter=0; A.tk.forEach(t=>{if(B.tk.has(t))inter++;}); const jac=inter/(A.tk.size+B.tk.size-inter);
+    if(jac>=0.6)out.push({a:A,b:B,jac,same:A.q===B.q}); }
+  return out; }
+function metricsOf(cv){ cv=cv||{}; const rows=[],none=[];
+  const eat=(loc,bb)=>{ if(/\d/.test(bb)){ rows.push({loc,b:bb,cat:/%|₹|\$|€|revenue|conversion|uplift/i.test(bb)?"impact":/hour|hr\b|day|week|minute|faster|turnaround|cycle time/i.test(bb)?"efficiency":/\b(led|owned|managed|team of)\b/i.test(bb)?"ownership":"scale"}); } else none.push({loc,b:bb}); };
+  (cv.experience||[]).forEach(e=>(e.bullets||[]).forEach(bb=>eat(cleanSep(String(e.org||e.role||"Role")),bb)));
+  (cv.projects||[]).forEach(pp=>(pp.bullets||[]).forEach(bb=>eat(cleanSep(String(pp.name||"Project")),bb)));
+  return {rows,none}; }
+/* v13 language lint — deliberately mechanical (doubled words, double spaces): zero false authority,
+   zero AI, zero quota. Anything smarter belongs to the audit pass, which is opt-in and honest about cost. */
+function grammarLint(cv){ cv=cv||{}; const out=[]; const chk=(loc,s)=>{ const t=String(s||"");
+    const dw=t.match(/\b([A-Za-z]{2,})\s+\1\b/i); if(dw)out.push({loc,t:"doubled word “"+dw[1]+"”",s:t.slice(0,90)});
+    if(/ {2,}/.test(t))out.push({loc,t:"double space",s:t.slice(0,90)}); };
+  chk("Summary",cv.summary);
+  (cv.experience||[]).forEach(e=>(e.bullets||[]).forEach(bb=>chk(cleanSep(String(e.org||e.role||"Role")),bb)));
+  (cv.projects||[]).forEach(p=>(p.bullets||[]).forEach(bb=>chk(cleanSep(String(p.name||"Project")),bb)));
+  return out.slice(0,6); }
+/* v13 deterministic tailoring plan — the AI-off floor for the pipeline's plan step. Same shape as the
+   server's mode:"plan" clamp, built ONLY from data analyze() already computed — nothing inferred. */
+function detPlan(res){ if(!res)return null; const b=res.buckets||{},ev=(res.ev&&res.ev.rows)||[];
+  const evid=ev.filter(r=>r.verdict==="MATCHED"&&r.tier==="req").slice(0,8).map(r=>{ const h=(r.ev&&r.ev.hits&&r.ev.hits[0])||null; return {req:r.kw,id:"",quote:h?String(h.text).slice(0,120):""}; });
+  const gaps=(b.reqMiss||[]).slice(0,4).map(k=>{ const nm=(b.nearMiss||[]).find(x=>x.want===k); return {req:k,transfer:nm?nm.got:""}; });
+  const projects=((res.cv&&res.cv.projects)||[]).map((p,i)=>({name:p.name||("Project "+(i+1)),act:i<3?"lead":"trim",why:i<3?"JD-relevant (already reordered)":"lower JD relevance"})).slice(0,6);
+  return {read:(res.role?res.role+" — ":"")+"required: "+((b.reqHave||[]).concat(b.reqMiss||[]).slice(0,6).join(", ")||"none detected"),
+    problems:[],skills:{req:(b.reqHave||[]).concat(b.reqMiss||[]),pref:(b.prefHave||[]).concat(b.prefMiss||[]),nice:[],domain:[]},
+    evidence:evid,gaps:gaps,projects:projects,
+    angle:"Real title + exact tenure, leading with "+((b.reqHave||[]).slice(0,3).join(", ")||"your strongest real evidence")+".",
+    modify:[],keep:[]}; }
 /* résumé summaries are third-person fragments ("Brings proven strength in…") — flip the KNOWN deterministic
    openers to first person for the letter; unknown (AI/manual) sentences pass through untouched. */
 function firstPerson(s){ s=String(s||"").trim();
@@ -1928,14 +2170,24 @@ function detCover(c,r,cv,bk){ cv=cv||{};
   const top=skills.slice(0,4);
   const skillPhrase=top.length?(top.length>1?top.slice(0,-1).join(", ")+", and "+top[top.length-1]:top[0]):"";
   const allB=[].concat.apply([],(cv.experience||[]).map(e=>e.bullets||[]).concat((cv.projects||[]).map(p=>p.bullets||[])));
-  const quant=(allB.filter(b=>/\d/.test(b)).sort((a,b)=>b.length-a.length)[0])||allB[0]||"";
+  /* v13: the proof bullet is picked by JD-relevance (reqHave/prefHave term hits) THEN by length — the
+     most relevant quantified line beats the merely longest one */
+  const bkTerms=bk?(bk.reqHave||[]).concat(bk.prefHave||[]):[];
+  const relOf=s=>{ const hay=" "+String(s||"").toLowerCase()+" "; return bkTerms.filter(t=>synHas(String(t).toLowerCase(),hay)).length; };
+  const quant=(allB.filter(b=>/\d/.test(b)).sort((a,b)=>relOf(b)-relOf(a)||b.length-a.length)[0])||allB[0]||"";
   const proj=(cv.projects||[])[0]||null;
 
   /* gold-standard shape (the owner's proven ChatGPT letter): "Application for <role>" headline ·
      "Dear Hiring Manager," · intro · evidence · projects · why-THIS-company in the JD's own keywords · close.
      Every claim still comes only from parsed candidate data + the JD buckets — nothing invented. */
   const head=rt?("Application for the "+rt+" position"+(hasCo?" at "+company:"")+"\n\n"):"";
-  const p1="Dear Hiring Manager,\n\nI'm writing to apply for "+(rt?"the "+rt+" position":"this position")+(hasCo?" at "+company:"")+". I'm "+(realTitle?"a "+realTitle:"a professional")+(org?" at "+org:"")+(yrs?" with "+yrs+"experience":"")+", and the work this role centers on is the work I do every day"+(skillPhrase?", most of all "+skillPhrase:"")+".";
+  /* v13 opener — company + exact role + the specific reason, in the JD's own keyword language (only
+     terms the candidate GENUINELY covers: reqHave/prefHave). The stock "I'm writing to apply" is gone;
+     the old why-this-company paragraph is folded in here so the letter says it once, up front. */
+  const kws=(bk?(bk.reqHave||[]).concat(bk.prefHave||[]):[]).slice(0,3);
+  const kwPhrase=kws.length?(kws.length>1?kws.slice(0,-1).join(", ")+" and "+kws[kws.length-1]:kws[0]):"";
+  const focus=kwPhrase||skillPhrase;
+  const p1="Dear Hiring Manager,\n\n"+(rt?"The "+rt+" role"+(hasCo?" at "+company:""):"This role"+(hasCo?" at "+company:""))+(focus?" centers on "+focus+" — that is the work I do every day":" asks for the work I do every day")+(realTitle?" as a "+realTitle:"")+(org?" at "+org:"")+(yrs?", with "+yrs+"experience behind it":"")+".";
 
   /* p2 mirrors the candidate's CURRENT summary (minus the identity/objective sentences p1 already covers),
      so summary tweaks — accepted tips, AI rewrites, manual edits — flow straight into the letter.
@@ -1953,11 +2205,11 @@ function detCover(c,r,cv,bk){ cv=cv||{};
     ? "\n\nOutside my day-to-day role I also built "+proj.name+(proj.tech?", using "+proj.tech:"")+", which meant owning a problem end to end — from the first idea through to something that actually works. I like taking that kind of full responsibility, and I ramp quickly when a new tool or domain is involved."
     : "\n\nI tend to take full ownership of a problem end to end and ramp quickly on new tools and domains, which lets me start contributing early instead of after a long spin-up.";
 
-  /* why-THIS-company, in the JD's own keyword language — only skills the candidate GENUINELY has (reqHave/prefHave) */
-  const kws=(bk?(bk.reqHave||[]).concat(bk.prefHave||[]):[]).slice(0,3);
-  const pWhy="\n\n"+(kws.length
-    ?"What draws me to "+(hasCo?company:"this role")+" is its focus on "+(kws.length>1?kws.slice(0,-1).join(", ")+" and "+kws[kws.length-1]:kws[0])+" — exactly the work I enjoy most, and the area where I can contribute from day one."
-    :"What draws me to "+(hasCo?company:"this role")+" is the chance to do this kind of work where it directly shapes decisions, and to grow with the problems the team owns.");
+  /* v13 honest-gap paragraph — emitted ONLY when the résumé genuinely lacks a required tool AND owns a
+     sibling of it (nearMiss = transferable evidence that actually exists). No gap, or no honest bridge
+     → no paragraph. It never introduces a digit and never claims familiarity it can't show. */
+  const gapNm=(bk&&bk.nearMiss&&bk.nearMiss[0])||null;
+  const pGap=gapNm?"\n\nI'll be direct about one gap: "+gapNm.want+" isn't on my résumé yet. The closest I've worked with is "+gapNm.got+" — the underlying concepts transfer directly.":"";
   const p4="\n\nI'd welcome the chance to talk through how I could help "+(hasCo?company:"your team")+" and where I'd add the most value. Thank you for your time and consideration.";
 
   const contactLines=[[cv.phone,cv.email].filter(Boolean).join(" · "),
@@ -1965,16 +2217,31 @@ function detCover(c,r,cv,bk){ cv=cv||{};
   /* signature/contact block is built from REAL parsed fields — NOT run through sanitizeCover, so emails/URLs
      with "_"/"#" and real names like "Nan"/"Null" are never corrupted. Only the prose (p1-p4) is scrubbed. */
   const sig=["Best regards,",nm].filter(Boolean).concat(contactLines).join("\n");
-  return sanitizeCover(head+p1+p2+p3+pWhy+p4)+"\n\n"+sig; }
+  /* v13 word budget — 150–250 prose words (headline + signature excluded). Over → drop the project
+     paragraph, then trim the summary mirror to one sentence. Under → left alone: padding is inventing. */
+  let parts=[p1,p2,p3,pGap,p4]; const wsum=a=>a.reduce((s,x)=>s+wcount(x),0);
+  if(wsum(parts)>250)parts=[p1,p2,pGap,p4];
+  if(wsum(parts)>250&&sumBits.length>1)parts=[p1,"\n\n"+(sumBits.slice(0,1).map(firstPerson).join(" ").trim())+evid,pGap,p4];
+  return sanitizeCover(head+parts.join(""))+"\n\n"+sig; }
 
-/* ===== generate (staged) ===== */
+/* ===== generate ===== */
 let CUR=null;
-const STAGES=["Reading résumé structure","Extracting JD requirements & keywords","Scoring your current ATS fit","Checking seniority & experience-fit","Tailoring bullets & surfacing keywords","Composing summary & cover letter","Rendering documents"];
-function runStages(done){ const box=document.getElementById("runLog"); box.innerHTML=""; let i=0;
-  (function step(){ if(i>=STAGES.length){ done(); return; }
-    const prev=box.lastChild; if(prev){prev.classList.remove("now");prev.classList.add("done");prev.textContent="✓ "+prev.textContent.replace(/^[◇✓]\s*/,"");}
-    const line=document.createElement("div"); line.className="runline now"; line.textContent="◇ "+STAGES[i]+"…"; box.appendChild(line);
-    i++; setTimeout(step,560+(i%2?340:140)); })(); }
+/* v13 — the honest receipt. The deterministic pass is synchronous and sub-second, so the run log
+   states what it DID, with real numbers and the real elapsed time — the old 7-step setTimeout ticker
+   that simulated work is gone ("do not fake progress"). AI passes (✦) report their own real timing. */
+function runReceipt(res,ms){ const box=document.getElementById("runLog"); if(!box||!res)return;
+  const px=(res.parsed&&res.parsed.experience)||[],bl=[].concat.apply([],px.map(e=>e.bullets||[]).concat(((res.parsed&&res.parsed.projects)||[]).map(p=>p.bullets||[])));
+  const b=res.buckets||{},req=(b.reqHave||[]).length+(b.reqMiss||[]).length,pref=(b.prefHave||[]).length+(b.prefMiss||[]).length;
+  const lines=["✓ Parsed the résumé — "+px.length+" roles · "+bl.length+" bullets · "+(((res.parsed&&res.parsed.skills)||[]).length)+" skill groups",
+    "✓ Extracted this JD's demands — "+req+" required · "+pref+" preferred",
+    "✓ Scored the honest fit — "+res.orig.score+"/100 before tailoring",
+    "✓ Checked seniority & experience — "+((res.have&&res.have.years)||0)+" yrs vs "+((res.need&&res.need.years)?res.need.years+"+ asked":"years unspecified"),
+    "✓ Reordered bullets, projects & skills toward this JD",
+    "✓ Composed the summary & cover letter from your own material",
+    "✓ Rendered the documents"];
+  box.innerHTML=lines.map(l=>'<div class="runline done">'+esc(l)+'</div>').join("")+'<div class="runline done" style="opacity:.72">deterministic · ran in your browser in '+ms+'ms · nothing simulated</div>';
+  const rh=document.getElementById("runHead"),rc=document.getElementById("runChip");
+  if(rh)rh.textContent="// Analysis receipt"; if(rc)rc.innerHTML="✓ done in "+ms+"ms"; }
 function run(){
   if(!masterReady()){ tab("mr"); flash("inMsg","Upload your résumé first (⓪ Master).",5000); return; }
   const company=(val("inCompany")||"the company").trim(), role=(val("inRole")||"the role").trim(), jd=val("inJD").trim(), url=val("inUrl").trim();
@@ -1982,14 +2249,15 @@ function run(){
   const btn=document.getElementById("goBtn"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Analyzing…';
   document.getElementById("kwEmpty").style.display="none"; document.getElementById("kwBody").style.display="none"; document.getElementById("kwRun").style.display="block";
   tab("kw");
-  runStages(()=>{ const res=analyze(company,role,jd);
+  /* one frame so the spinner paints, then the real synchronous pass — no simulated stages */
+  requestAnimationFrame(()=>{ const t0=Date.now(); const res=analyze(company,role,jd);
     if(!res){ btn.disabled=false; btn.innerHTML="▶ Run analysis & tailor"; document.getElementById("kwRun").style.display="none"; document.getElementById("kwEmpty").style.display="block"; flash("inMsg","Couldn't read your résumé — re-upload it in ⓪ Master.",6000); tab("mr"); return; }
-    CUR=Object.assign({url},res); CUR.cvBase=JSON.parse(JSON.stringify(res.cv)); CUR.added=[];
+    CUR=Object.assign({url,jd},res); CUR.cvBase=JSON.parse(JSON.stringify(res.cv)); CUR.added=[];   /* v13: jd rides on CUR — snapshots + restore need it */
     CUR.cv0=JSON.parse(JSON.stringify(res.cv));   /* pristine snapshot — powers "↺ Original" */
     CUR.texSig=hash32((company||"")+"|"+(role||"")+"|"+jd)^hash32(M.raw);   /* per-job fingerprint for the LaTeX Studio draft */
-    renderAll();
-    document.getElementById("kwRun").style.display="none"; document.getElementById("kwBody").style.display="block";
-    btn.disabled=false; btn.innerHTML="▶ Run analysis & tailor"; flash("inMsg","Done — original score in ① Fit, tailored résumé in ② Résumé →",7000);
+    renderAll(); runReceipt(res,Date.now()-t0);
+    document.getElementById("kwBody").style.display="block";   /* the receipt box stays visible above the scores — it is a record, not a spinner */
+    btn.disabled=false; btn.innerHTML="▶ Run analysis & tailor"; flash("inMsg","Done — scores in ①, tailored résumé in ② →",7000);
   }); }
 
 /* ===== render ===== */
@@ -2046,7 +2314,7 @@ function resumeDocHTML(cv){
   if(cv.education&&cv.education.length)h+='<h4 data-sec="education">'+esc(hdLab(cv,"education","Education"))+'</h4>'+cv.education.map(e=>{ if(e.raw)return '<p>'+esc(e.raw)+'</p>';
     const deg=cleanSep(e.degree||"")+(e.gpa?(cleanSep(e.degree)?" · ":"")+"CGPA "+e.gpa:"");
     return '<div class="role"><span class="rh">'+esc(e.institution)+'</span><span class="r">'+esc(e.dates||"")+'</span></div>'+((deg||e.location)?'<div class="sub2"><span>'+esc(deg)+'</span><span class="r">'+esc(e.location||"")+'</span></div>':""); }).join("");
-  if(cv.certifications&&cv.certifications.length)h+='<h4 data-sec="certifications">'+esc(hdLab(cv,"certs","Certifications"))+'</h4><ul>'+cv.certifications.map(c=>"<li>"+esc(c)+"</li>").join("")+'</ul>';
+  if(cv.certifications&&cv.certifications.length)h+='<h4 data-sec="certifications">'+esc(hdLab(cv,"certs","Certifications"))+'</h4><ul>'+cv.certifications.map(c=>{const u=certUrl(c);return "<li>"+(u?'<span class="ctxt">'+esc(certText(c))+'</span> <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(certLabel(c))+'</a>':esc(certText(c)))+"</li>";}).join("")+'</ul>';
   if(cv.achievements&&cv.achievements.length)h+='<h4 data-sec="achievements">'+esc(hdLab(cv,"achievements","Achievements"))+'</h4><ul>'+cv.achievements.map(c=>"<li>"+esc(c)+"</li>").join("")+'</ul>';
   if(cv.publications&&cv.publications.length)h+='<h4 data-sec="publications">'+esc(hdLab(cv,"publications","Publications"))+'</h4><ul>'+cv.publications.map(c=>"<li>"+esc(c)+"</li>").join("")+'</ul>';
   return h; }
@@ -2097,7 +2365,24 @@ function renderResume(){ document.getElementById("cvEmpty").style.display="none"
     if(L){ lossEl.style.display="block"; const kp=fitGet()==="keep";
       lossEl.innerHTML="⚠ "+L.shown+" of "+L.from+" parsed bullets reach the PDF under this fit — at least "+L.lost+" trimmed. "+(kp?"This is already the widest fit, so the rest were cut by the per-role / per-project caps — they are still in your master.":"Switch Fit to “keep everything” to stop page-fit trimming.")+" Check <a data-act=\"tab\" data-arg=\"mr\" style=\"cursor:pointer;text-decoration:underline\">what an ATS sees ↑</a>."; }
     else lossEl.style.display="none"; }
+  renderIntel();   /* v13 ⚖ bullet intelligence — advisory, next to the doc it talks about */
   if(window.__texStudioSync)window.__texStudioSync(); }
+/* ===== v13 ⚖ bullet intelligence panel — near-duplicates + metric inventory. Read-only: it renders
+   findings from dedupFlags/metricsOf and routes every fix through ✎ Edit; nothing is auto-deleted and
+   no placeholder text ever enters the document. Hidden entirely when there is nothing to say. ===== */
+function renderIntel(){ const el=document.getElementById("cvIntel"),body=document.getElementById("cvIntelBody"); if(!el||!body)return;
+  if(!CUR||!CUR.cv){ el.style.display="none"; return; }
+  let d=[],m={rows:[],none:[]}; try{ d=dedupFlags(CUR.cv); m=metricsOf(CUR.cv); }catch(e){}
+  const parts=[];
+  if(d.length)parts.push('<div class="hint" style="margin-top:8px"><b>Near-duplicate bullets</b> — every bullet should answer a different recruiter question:</div>'+d.map(x=>'<div class="hint" style="margin:4px 0">• '+esc(x.a.loc)+': “'+esc(String(x.a.b).slice(0,90))+'…” and '+esc(x.b.loc)+': “'+esc(String(x.b.b).slice(0,90))+'…” read '+Math.round(x.jac*100)+'% alike'+(x.same?' and both answer “'+esc(x.a.q)+'”':'')+' — make one about scale, the other about outcome (✎ Edit).</div>').join(""));
+  const cats={}; m.rows.forEach(r=>{ cats[r.cat]=(cats[r.cat]||0)+1; });
+  const tot=m.rows.length+m.none.length;
+  if(tot)parts.push('<div class="hint" style="margin-top:8px"><b>Metric inventory</b> — '+m.rows.length+' of '+tot+' bullets carry a number'+(m.rows.length?' ('+Object.keys(cats).map(k=>cats[k]+" "+k).join(" · ")+')':'')+'.</div>');
+  if(m.none.length)parts.push('<div class="hint" style="margin:4px 0"><b>'+m.none.length+(m.none.length>1?' bullets carry':' bullet carries')+' no number.</b> The real figure beats any adjective — add it with ✎ Edit, or leave the bullet as it is. Never estimate one:</div>'+m.none.slice(0,4).map(x=>'<div class="hint" style="margin:3px 0">• '+esc(x.loc)+': “'+esc(String(x.b).slice(0,110))+'…” <span style="opacity:.75">— what did it save, grow or cover?</span></div>').join(""));
+  let g=[]; try{ g=grammarLint(CUR.cv); }catch(e){}
+  if(g.length)parts.push('<div class="hint" style="margin-top:8px"><b>Language check</b> — mechanical only; fix with ✎ Edit:</div>'+g.map(x=>'<div class="hint" style="margin:3px 0">• '+esc(x.loc)+': '+esc(x.t)+' — “'+esc(x.s)+'…”</div>').join(""));
+  const show=!!(d.length||m.none.length||g.length);
+  el.style.display=show?"block":"none"; if(show)body.innerHTML=parts.join(""); }
 function renderCover(){ document.getElementById("clEmpty").style.display="none"; document.getElementById("clBody").style.display="block";
   const today=new Date().toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
   const d=document.getElementById("coverDoc"); let ch='<p>'+esc(today)+'</p><p>'+esc(CUR.cover).replace(/\n+/g,"</p><p>")+'</p>';
@@ -2105,6 +2390,12 @@ function renderCover(){ document.getElementById("clEmpty").style.display="none";
   d.innerHTML=ch; d.contentEditable="false"; d.classList.remove("edit"); d.dataset.dirty=""; const b=document.getElementById("editBtnCl"); if(b)b.textContent="✎ Edit"; }
 function bar(lab,v){ return '<div class="brow"><div class="lab"><span>'+lab+'</span><span>'+Math.round(v*100)+'%</span></div><div class="meter"><i style="width:'+Math.round(v*100)+'%"></i></div></div>'; }
 function renderKW(){ const o=CUR.orig,t=CUR.tail,b=CUR.buckets;
+  /* v13 four-score strip — Job match mirrors the projected card; the other three are analyze()'s
+     advisory scorers (null on a degraded run → an honest em-dash, never a made-up number) */
+  const s4=(id,v)=>{ const el=document.getElementById(id); if(el)el.textContent=(v==null?"—":v); };
+  s4("scMatch",t.score); s4("scAts",CUR.atsr&&CUR.atsr.score); s4("scEv",CUR.ev&&CUR.ev.score); s4("scRec",CUR.recr&&CUR.recr.score);
+  const wb0=document.getElementById("whyBox"); if(wb0){ wb0.style.display="none"; wb0.dataset.w=""; }
+  const ed0=document.getElementById("evDetail"); if(ed0){ ed0.style.display="none"; ed0.dataset.kw=""; }
   document.getElementById("scoreOrig").textContent=o.score; document.getElementById("scoreTail").textContent=t.score;
   setTimeout(()=>{document.getElementById("barOrig").style.width=o.score+"%";document.getElementById("barTail").style.width=t.score+"%";},60);
   const d=t.score-o.score; document.getElementById("scoreDelta").innerHTML=d>0?('▲ +'+d+' from surfacing your matched keywords'):'Same keywords — tailoring reorders for impact';
@@ -2124,15 +2415,44 @@ function renderKW(){ const o=CUR.orig,t=CUR.tail,b=CUR.buckets;
   const bmEl=document.getElementById("benchNote");
   if(bmEl){ const req=(b.reqHave||[]).concat(b.reqMiss||[]);
     bmEl.innerHTML="<b>A strong candidate for this posting reads:</b> "+(CUR.need.years?"<b>"+CUR.need.years+"+ yrs</b>":"years unspecified")+(nr>=0?" at <b>"+RANKLAB[nr]+"</b> level":"")+", covering all <b>"+req.length+"</b> required keywords"+(req.length?" ("+esc(req.slice(0,6).join(", "))+(req.length>6?", …":"")+")":"")+". You read as <b>"+CUR.have.years+" yrs</b>"+(hr>=0?" · "+RANKLAB[hr]:"")+", covering <b>"+(b.reqHave||[]).length+" of "+req.length+"</b>. That bar is the JD's own words restated, not a judgement of you."; }
-  document.getElementById("kwReqHave").innerHTML=(b.reqHave.length?b.reqHave:["—"]).map(k=>'<span class="kchip have">'+esc(k)+'</span>').join("");
-  document.getElementById("kwReqMiss").innerHTML=(b.reqMiss.length?b.reqMiss:["None — you cover every required keyword."]).map(k=>'<span class="kchip miss">'+esc(k)+'</span>').join("");
-  const pref=b.prefHave.map(k=>'<span class="kchip pref">'+esc(k)+' ✓</span>').concat(b.prefMiss.map(k=>'<span class="kchip pref" style="opacity:.6">'+esc(k)+'</span>'));
+  /* v13 — chips are click-to-evidence; ◐ marks PARTIAL (Skills-only or sibling-tool evidence) */
+  const evRows=(CUR.ev&&CUR.ev.rows)||[],vd=k=>{ const r=evRows.find(x=>x.kw===k); return r?r.verdict:""; };
+  const chip=(k,cls,extra,sty)=>'<span class="kchip '+cls+' evc"'+(sty?' style="'+sty+'"':'')+' data-act="evShow" data-kw="'+esc(k)+'" title="Click for the evidence trail">'+esc(k)+(extra||"")+(vd(k)==="PARTIAL"?" ◐":"")+'</span>';
+  document.getElementById("kwReqHave").innerHTML=b.reqHave.length?b.reqHave.map(k=>chip(k,"have")).join(""):'<span class="kchip have">—</span>';
+  document.getElementById("kwReqMiss").innerHTML=b.reqMiss.length?b.reqMiss.map(k=>chip(k,"miss")).join(""):'<span class="kchip miss">None — you cover every required keyword.</span>';
+  const pref=b.prefHave.map(k=>chip(k,"pref"," ✓")).concat(b.prefMiss.map(k=>chip(k,"pref","","opacity:.6")));
   document.getElementById("kwPref").innerHTML=pref.length?pref.join(""):'<span class="hint">No preferred-tier keywords detected.</span>';
   const recs=CUR.recs||[]; document.getElementById("recBox").style.display=recs.length?"block":"none"; CUR.added=CUR.added||[];
   document.getElementById("kwRecs").innerHTML=recs.map((x,i)=>{ const a=x.add&&x.add.length; const on=a&&x.add.every(k=>CUR.added.indexOf(k)>=0);
     return '<li style="margin:6px 0;'+(a?"list-style:none":"")+'">'+(a?'<button class="sm '+(on?"primary":"ghost")+'" style="margin-right:9px;padding:4px 10px" data-act="acceptTip" data-i="'+i+'">'+(on?"✓ Added":"＋ Add")+'</button>':"")+esc(x.t)+'</li>'; }).join("");
   const note=document.getElementById("recNote"); if(note)note.style.display=(CUR.added.length?"block":"none");
   if(window.__aiReset)window.__aiReset(); }
+/* ===== v13 — every score explainable on click ("Why?" → the scorer's own why[] list) ===== */
+function whyScore(which){ if(!CUR)return; const wb=document.getElementById("whyBox"); if(!wb)return;
+  if(wb.dataset.w===which&&wb.style.display!=="none"){ wb.style.display="none"; wb.dataset.w=""; return; }
+  let h="",items=[];
+  if(which==="match"){ const t=CUR.tail;
+    h='<h5>// Why this Job match score</h5><div class="hint">Weighted: keyword coverage '+Math.round(MATCH_W.kw*100)+'% · seniority fit '+Math.round(MATCH_W.sen*100)+'% · structure '+Math.round(MATCH_W.struct*100)+'% · placement '+Math.round(MATCH_W.zone*100)+'%'+((t.ko||[]).length?' — then capped by the knockouts shown above.':'.')+' These weights are Apply Copilot’s, not any employer’s.</div>';
+    items=[{t:"Keyword coverage — "+Math.round(t.kwScore*100)+"%",f:"required terms weigh 4× preferred"},{t:"Seniority / experience fit — "+Math.round(t.seniorityFit*100)+"%",f:""},{t:"Structure — "+Math.round(t.structure*100)+"%",f:""},{t:"Keyword placement — "+Math.round(t.positional*100)+"%",f:"matched terms in your summary/skills zone"}]
+      .concat((CUR.recs||[]).filter(r=>r.add).slice(0,3).map(r=>({t:"To raise it: "+r.t,f:""}))); }
+  else if(which==="ats"&&CUR.atsr){ h='<h5>// Why this ATS readiness score</h5><div class="hint">Measures whether software can read the document. This JD plays no part in it — the same master scores the same against every job.</div>'; items=CUR.atsr.why.length?CUR.atsr.why:[{t:"Every parseability check passed",f:""}]; }
+  else if(which==="ev"&&CUR.ev){ h='<h5>// Why this Evidence coverage score</h5><div class="hint">Weighted share of the JD’s demands backed by evidence in your résumé — required terms weigh 2.5× preferred, repeated terms up to 1.5× more. Click any keyword chip below for its evidence trail.</div>';
+    items=CUR.ev.rows.filter(r=>r.verdict!=="MATCHED").sort((a,b)=>b.w-a.w).slice(0,5).map(r=>({t:r.kw+" — "+r.verdict.toLowerCase(),f:r.note}));
+    if(!items.length)items=[{t:"Every detected demand is backed by bullet-level evidence",f:""}]; }
+  else if(which==="rec"&&CUR.recr){ h='<h5>// Why this Recruiter readiness score</h5><div class="hint">The ten-second human scan — metric density, summary, bullet length, title progression, dates — minus the red flags below. Qualitative by nature, deterministic by construction.</div>'; items=CUR.recr.why.length?CUR.recr.why:[{t:"Nothing slowed the ten-second scan",f:""}]; }
+  else return;
+  wb.innerHTML=h+items.map(x=>'<div class="hint" style="margin:4px 0">• '+esc(x.t)+(x.f?' <span style="opacity:.75">— '+esc(x.f)+'</span>':'')+'</div>').join("");
+  wb.style.display="block"; wb.dataset.w=which; }
+/* v13 — the §26 contract: click a keyword → the JD's own sentence, the résumé's evidence, the verdict */
+function evShow(kw){ if(!CUR||!CUR.ev)return; const box=document.getElementById("evDetail"); if(!box)return;
+  if(box.dataset.kw===kw&&box.style.display!=="none"){ box.style.display="none"; box.dataset.kw=""; return; }
+  const r=(CUR.ev.rows||[]).find(x=>x.kw===kw); if(!r){ box.style.display="none"; return; }
+  let h='<h5>// Evidence — '+esc(r.kw)+' <span class="chip">'+r.verdict+(r.tier==="req"?" · required":" · preferred")+'</span></h5>';
+  if(r.ev&&r.ev.q)h+='<div class="hint"><b>The JD:</b> “'+esc(r.ev.q)+'”</div>';
+  h+=(r.ev&&r.ev.hits&&r.ev.hits.length)?r.ev.hits.map(x=>'<div class="hint" style="margin:3px 0"><b>Your résumé · '+esc(x.loc)+':</b> '+esc(x.text)+'</div>').join(""):'<div class="hint" style="margin:3px 0">No supporting evidence found in your résumé.</div>';
+  if(r.note)h+='<div class="hint" style="margin-top:4px">'+esc(r.note)+'</div>';
+  if(r.verdict==="MISSING")h+='<div class="hint" style="margin-top:4px"><b>Never invent it</b> — use ＋ Add in the tips only if it is genuinely true of you.</div>';
+  box.innerHTML=h; box.style.display="block"; box.dataset.kw=kw; }
 
 /* ===== tip accept → apply to the tailored CV (deterministic; you assert the keyword is true) ===== */
 function acceptTip(i){ if(!CUR)return; const tip=(CUR.recs||[])[i]; if(!tip||!tip.add)return; CUR.added=CUR.added||[];
@@ -2162,6 +2482,7 @@ function updateProjected(){ if(!CUR)return; const added=CUR.added||[],b=CUR.buck
   const nb={reqHave:b.reqHave.concat(b.reqMiss.filter(k=>added.indexOf(k)>=0)),reqMiss:b.reqMiss.filter(k=>added.indexOf(k)<0),prefHave:b.prefHave.concat(b.prefMiss.filter(k=>added.indexOf(k)>=0)),prefMiss:b.prefMiss.filter(k=>added.indexOf(k)<0)};
   const cv=buildDisplayCv(); let t=scoreArrangement(nb,CUR.need,CUR.have,structureScore(cv),zoneOf(cv)); if(t.score<CUR.orig.score)t.score=CUR.orig.score; CUR.tail=t;
   const el=document.getElementById("scoreTail"); if(el)el.textContent=t.score; const bar=document.getElementById("barTail"); if(bar)bar.style.width=t.score+"%";
+  const sM=document.getElementById("scMatch"); if(sM)sM.textContent=t.score;   /* v13 strip follows the projected figure */
   const d=document.getElementById("scoreDelta"); if(d)d.innerHTML=added.length?('▲ +'+(t.score-CUR.orig.score)+' incl. your accepted additions'):(t.score>CUR.orig.score?'▲ +'+(t.score-CUR.orig.score)+' from surfacing matched keywords':'Same keywords — reordered for impact'); }
 /* "↺ Original" — restore the résumé exactly as analyze() generated it (AI + manual tweaks discarded;
    accepted keyword tips are kept — they live in CUR.added and re-apply via buildDisplayCv) */
@@ -2194,7 +2515,7 @@ function toggleEdit(id,btn){ const d=document.getElementById(id); const on=d.con
    into the PDF via domRuns/domToDocDef and into Copy-text; the master résumé + CUR.cvBase are never touched. */
 let _linkPop=null,_linkA=null,_linkDoc=null;
 function linkPopEl(){ if(_linkPop)return _linkPop;
-  const p=document.createElement("div"); p.id="linkPop";
+  const p=document.createElement("div"); p.id="linkPop"; p.className="lite";
   p.innerHTML='<p class="lpt">Edit link</p>'+
     '<label>Display text</label><input id="lpText" type="text" autocomplete="off" spellcheck="false">'+
     '<label>URL</label><input id="lpUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://…">'+
@@ -2319,15 +2640,59 @@ const NEXT=["Send connection req","Send referral email","Follow up (3d)","Prep a
    dark chrome; every one holds >=4.5:1 against the .stmt white text. */
 const STCOL={"Applied":"#4a4a5c","Connected":"#2f6b8f","Referral asked":"#2b6f63","Assessment":"#8a6320","Interviewing":"#a9583e","Offer":"#2f7a46","Rejected":"#55555f"};
 function loadLog(){ try{LOG=JSON.parse(localStorage.getItem(TK)||"[]");}catch(e){LOG=[];} }
-function saveLog(){ try{localStorage.setItem(TK,JSON.stringify(LOG));}catch(e){} }
-function logApp(){ if(!CUR)return; LOG.unshift({date:new Date().toISOString().slice(0,10),company:CUR.company,role:(CUR.cv.title||CUR.role),stage:"Applied",next:"Send connection req",notes:"",url:CUR.url||""}); saveLog(); renderTracker(); tab("trk"); }
+/* v13 size discipline — the tracker rides EVERY debounced cloudPush, so snapshots are capped: entries
+   past the newest 20 lose their snap (the metadata row is kept forever — "never destroy" applies to the
+   record; full documents to the recent 20), and past 1.5MB total the oldest remaining snaps are shed.
+   Deterministic, oldest-first, never the newest entry. Diffs-vs-cv0 were REJECTED: cv0 derives from
+   M.raw, which the user edits later — a diff would silently corrupt a restore. Materialized documents only. */
+function pruneLog(){ try{
+  LOG.forEach((a,i)=>{ if(i>=20&&a&&a.snap){ a.snap=null; if(a.jd&&a.jd.length>500)a.jd=a.jd.slice(0,500); } });
+  let guard=0; while(JSON.stringify(LOG).length>1500000&&guard++<60){ let done=false;
+    for(let i=LOG.length-1;i>=1;i--){ if(LOG[i]&&LOG[i].snap){ LOG[i].snap=null; done=true; break; } }
+    if(!done)break; } }catch(e){} }
+function saveLog(){ try{ pruneLog(); localStorage.setItem(TK,JSON.stringify(LOG)); }catch(e){} }
+/* which units differ between the pristine generation and what was actually sent — labels only, ≤10 */
+function cvChanges(cv0,cvb){ const out=[]; try{ cv0=cv0||{}; cvb=cvb||{};
+  if(String(cv0.summary||"")!==String(cvb.summary||""))out.push("summary");
+  (cvb.experience||[]).forEach((e,i)=>{ const e0=(cv0.experience||[])[i]; (e.bullets||[]).forEach((b,j)=>{ if(!e0||!e0.bullets||e0.bullets[j]!==b)out.push(cleanSep(String(e.org||e.role||("role "+(i+1))))+" · b"+(j+1)); }); });
+  (cvb.projects||[]).forEach((p,i)=>{ const p0=(cv0.projects||[])[i]; (p.bullets||[]).forEach((b,j)=>{ if(!p0||!p0.bullets||p0.bullets[j]!==b)out.push(cleanSep(String(p.name||("project "+(i+1))))+" · b"+(j+1)); }); });
+ }catch(e){} return out.slice(0,10); }
+function logApp(){ if(!CUR)return;
+  /* v13: the entry stores WHAT WAS SENT — jd, scores, changed units, missing keywords, and the exact
+     documents (cv/cover/tex + template/fit) so "what did I submit?" has a real answer months later. */
+  const snap={cv:null,cover:String(CUR.cover||""),tex:null,tpl:(typeof tplGet==="function"?tplGet():null),fit:(typeof fitGet==="function"?fitGet():null),at:new Date().toISOString()};
+  try{ snap.cv=JSON.parse(JSON.stringify(CUR.cv||CUR.cvBase||null)); }catch(e){}
+  try{ if(isTex(M.raw)){ const t=texCurrent(); if(t&&t.length<=80000)snap.tex=t; } }catch(e){}
+  LOG.unshift({date:new Date().toISOString().slice(0,10),company:CUR.company,role:(CUR.cv.title||CUR.role),stage:"Applied",next:"Send connection req",notes:"",url:CUR.url||"",
+    v:2,jd:String(CUR.jd||"").slice(0,6000),score:(CUR.orig&&CUR.orig.score)||null,tail:(CUR.tail&&CUR.tail.score)||null,
+    changes:cvChanges(CUR.cv0,CUR.cvBase),missing:((CUR.buckets&&CUR.buckets.reqMiss)||[]).slice(0,10),snap:snap});
+  saveLog(); renderTracker(); tab("trk"); }
+/* v13 restore — reopen a logged application: inputs refilled, analysis legitimately re-run (buckets and
+   scores must be REAL, never replayed), then the snapshot documents overlaid. M.raw is never touched. */
+function restoreApp(i){ const a=LOG[i]; if(!a)return;
+  const sv=(id,v)=>{ const el=document.getElementById(id); if(el)el.value=v==null?"":v; };
+  sv("inCompany",a.company); sv("inRole",a.role); sv("inUrl",a.url); if(a.jd)sv("inJD",a.jd);
+  if(!a.jd){ flash("inMsg","This entry predates snapshots — inputs restored where known; paste the JD and hit Run.",6000); tab("job"); return; }
+  if(!masterReady()){ tab("mr"); flash("inMsg","Upload your master résumé first (⓪).",5000); return; }
+  const res=analyze(a.company,a.role,a.jd); if(!res)return;
+  CUR=Object.assign({url:a.url||"",jd:a.jd},res); CUR.added=[];
+  CUR.cv0=JSON.parse(JSON.stringify(res.cv)); CUR.cvBase=JSON.parse(JSON.stringify(res.cv));
+  CUR.texSig=hash32((a.company||"")+"|"+(a.role||"")+"|"+a.jd)^hash32(M.raw);
+  const s=a.snap;
+  if(s&&s.cv){ try{ CUR.cvBase=JSON.parse(JSON.stringify(s.cv)); }catch(e){}
+    try{ if(s.tpl)tplSet(s.tpl); }catch(e){} try{ if(s.fit)fitSet(s.fit); }catch(e){} }
+  CUR.cv=buildDisplayCv();
+  if(s&&s.cover)CUR.cover=String(s.cover);
+  renderAll();
+  document.getElementById("kwEmpty").style.display="none"; document.getElementById("kwRun").style.display="none"; document.getElementById("kwBody").style.display="block";
+  tab("cv"); flash("inMsg",(s&&s.cv)?("Restored the exact documents you sent to "+(a.company||"this company")+" — scores re-computed live."):("Re-ran the analysis for "+(a.company||"this company")+" — this entry carried no document snapshot."),8000); }
 function renderTracker(){ const tb=document.getElementById("trkRows"),st=document.getElementById("trkStats");
   const counts={}; STAGES_T.forEach(s=>counts[s]=0); LOG.forEach(a=>counts[a.stage]=(counts[a.stage]||0)+1);
   st.innerHTML='<span class="pill">Total '+LOG.length+'</span>'+STAGES_T.filter(s=>counts[s]).map(s=>'<span class="stmt" style="background:'+STCOL[s]+'">'+s+' '+counts[s]+'</span>').join(" ");
   if(!LOG.length){ tb.innerHTML='<tr><td colspan="6" class="empty">No applications yet. Tailor a résumé, then hit “I applied”.</td></tr>'; return; }
   tb.innerHTML=LOG.map((a,i)=>{ const stg='<select data-chg="upd" data-i="'+i+'" data-k="stage">'+STAGES_T.map(s=>'<option '+(s===a.stage?'selected':'')+'>'+s+'</option>').join("")+'</select>';
     const nx='<select data-chg="upd" data-i="'+i+'" data-k="next">'+NEXT.map(s=>'<option '+(s===a.next?'selected':'')+'>'+s+'</option>').join("")+'</select>';
-    return '<tr><td>'+a.date+'</td><td><b>'+esc(a.company)+'</b><div class="hint">'+esc(a.role)+'</div></td><td>'+stg+'</td><td>'+nx+'</td><td><input type="text" value="'+esc(a.notes||"")+'" data-chg="upd" data-i="'+i+'" data-k="notes" style="min-width:110px"></td><td><button class="sm ghost" data-act="delApp" data-i="'+i+'">✕</button></td></tr>'; }).join(""); }
+    return '<tr><td>'+a.date+'</td><td><b>'+esc(a.company)+'</b><div class="hint">'+esc(a.role)+(a.score!=null?' · sent at <b>'+a.score+(a.tail&&a.tail!==a.score?"→"+a.tail:"")+'</b>':'')+'</div></td><td>'+stg+'</td><td>'+nx+'</td><td><input type="text" value="'+esc(a.notes||"")+'" data-chg="upd" data-i="'+i+'" data-k="notes" style="min-width:110px"></td><td>'+(a.jd?'<button class="sm ghost" data-act="restoreApp" data-i="'+i+'" title="'+(a.snap&&a.snap.cv?'Reopen this application — the exact résumé and letter you sent, scores re-computed live':'Reopen this application — inputs + fresh analysis (no document snapshot on this entry)')+'">↻</button> ':'')+'<button class="sm ghost" data-act="delApp" data-i="'+i+'">✕</button></td></tr>'; }).join(""); }
 function upd(i,k,v){ LOG[i][k]=v; saveLog(); if(k==="stage")renderTracker(); }
 function delApp(i){ LOG.splice(i,1); saveLog(); renderTracker(); }
 /* Company / role / URL are pasted straight out of a job posting, so a hostile posting can seed a cell
@@ -2337,7 +2702,7 @@ function delApp(i){ LOG.splice(i,1); saveLog(); renderTracker(); }
 const CELL_UNSAFE=/^[=+\-@\t\r]/;
 function csvCell(v){ v=String(v==null?"":v); if(CELL_UNSAFE.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }
 function tsvCell(v){ v=String(v==null?"":v).replace(/[\t\r\n]/g," "); if(CELL_UNSAFE.test(v))v="'"+v; return v; }
-function exportCSV(){ const cols=["date","company","role","stage","next","notes","url"]; const lines=[cols.join(",")].concat(LOG.map(a=>cols.map(c=>csvCell(a[c])).join(",")));
+function exportCSV(){ const cols=["date","company","role","stage","next","notes","url","score"]; const lines=[cols.join(",")].concat(LOG.map(a=>cols.map(c=>csvCell(a[c])).join(",")));   /* v13: score column; snapshots NEVER exported */
   const b=new Blob([lines.join("\n")],{type:"text/csv"}),u=URL.createObjectURL(b),x=document.createElement("a"); x.href=u; x.download="applications.csv"; x.click(); URL.revokeObjectURL(u); }
 function copyTrk(btn){ const cols=["Date","Company","Role","Stage","Next","Notes"],k=["date","company","role","stage","next","notes"];
   const tsv=[cols.join("\t")].concat(LOG.map(a=>k.map(c=>tsvCell(a[c])).join("\t"))).join("\n");
@@ -2363,7 +2728,7 @@ function jr(runs,sep){ runs=runs.filter(Boolean); const o=[]; runs.forEach((r,i)
 function lnk(text,url){ if(!url)return text; const T=tplPal(); const o={text:text,link:url,color:T.link}; if(T.deco)o.decoration=T.deco; return o; }
 function cvWeight(cv){ let n=(cv.summary||"").length+(cv.headline?cv.headline.length+20:0); (cv.skills||[]).forEach(g=>n+=g.group.length+(g.items||[]).join(", ").length+4);
   (cv.experience||[]).forEach(e=>{n+=46;(e.bullets||[]).forEach(b=>n+=b.length+6);}); (cv.projects||[]).forEach(p=>{n+=24+(p.tech||"").length;(p.bullets||[]).forEach(b=>n+=b.length+6);});
-  (cv.education||[]).forEach(()=>n+=70); n+=(cv.certifications||[]).join(" ").length+(cv.achievements||[]).join(" ").length+(cv.publications||[]).join(" ").length; return n; }
+  (cv.education||[]).forEach(()=>n+=70); n+=(cv.certifications||[]).map(certText).join(" ").length+(cv.achievements||[]).join(" ").length+(cv.publications||[]).join(" ").length; return n; }
 function baseFont(w){ return w<1500?10.4:w<2200?9.6:w<2900?9:w<3500?8.5:w<4200?8:7.6; }
 /* v6 page-fit contract: "keep" (default) NEVER deletes content — pdfmake paginates to ~1.5 pages and the
    font floor is clamped readable; "one" restores the old condense-to-1-page behaviour (and the loss ribbon
@@ -2477,7 +2842,7 @@ function resumeDocDef(cv0,fOverride){ const cv=fitCvForPdf(cv0); const F=fOverri
     c.push({columns:[{width:"*",text:{text:e.institution||"",bold:true,color:T.head}},{width:"auto",text:e.dates||"",alignment:"right",color:T.muted,fontSize:F-1.4}],margin:[0,3,0,0]});
     const deg=cleanSep(e.degree||"")+(e.gpa?(cleanSep(e.degree)?" · ":"")+"CGPA "+e.gpa:"");
     if(deg||e.location)c.push({columns:[{width:"*",text:{text:deg,italics:true,color:T.sub}},{width:"auto",text:e.location||"",alignment:"right",color:T.muted,fontSize:F-1.4}]}); }); }
-  if(cv.certifications&&cv.certifications.length){ sec(hdLab(cv,"certs","Certifications")); c.push({ul:cv.certifications.map(x=>uitem(x)),margin:[0,1,0,2],markerColor:T.mark}); }
+  if(cv.certifications&&cv.certifications.length){ sec(hdLab(cv,"certs","Certifications")); c.push({ul:cv.certifications.map(x=>{const u=certUrl(x);return u?uitem(certText(x),{text:[certText(x),{text:"  "+certLabel(x),link:u,color:T.link,decoration:T.deco||undefined}]}):uitem(certText(x));}),margin:[0,1,0,2],markerColor:T.mark}); }
   if(cv.achievements&&cv.achievements.length){ sec(hdLab(cv,"achievements","Achievements")); c.push({ul:cv.achievements.map(x=>uitem(x)),margin:[0,1,0,2],markerColor:T.mark}); }
   if(cv.publications&&cv.publications.length){ sec(hdLab(cv,"publications","Publications")); c.push({ul:cv.publications.map(x=>uitem(x)),margin:[0,1,0,2],markerColor:T.mark}); }
   return { pageSize:"A4", pageMargins:[34,32,34,32], defaultStyle:{fontSize:F,color:T.ink,lineHeight:1.12}, content:keepHeads(c) }; }
@@ -2506,11 +2871,49 @@ function domToDocDef(node,isCover){
       const left=(sp[0]?domRuns(sp[0]):[el.textContent]).map(r=>(typeof r==="string")?Object.assign({text:r},st):r);
       const right=sp[1]?sp[1].textContent:""; c.push({columns:[Object.assign({width:"*",text:left},s2?{fontSize:F-1}:{}),{width:"auto",text:right,alignment:"right",color:T.muted,fontSize:F-1.4}],margin:[0,s2?0:3,0,0]}); }
     else if(cl.contains("pj")){ c.push({text:domRuns(el),margin:[0,3,0,1]}); }
-    else if(el.tagName==="UL"){ const items=[...el.children].map(li=>li.textContent.trim()).filter(Boolean); if(items.length)c.push({ul:items.map(t=>uitem({text:goldRuns(t,jdTerms())})),margin:[0,0,0,3],markerColor:T.mark}); }
+    else if(el.tagName==="UL"){ /* v13: an item carrying an <a> (cert links, edited-in links) keeps it via domRuns — the dirty path must never flatten a link the preview shows */
+      const items=[...el.children].map(li=>({t:(li.textContent||"").trim(),a:li.querySelector&&li.querySelector("a[href]"),li:li})).filter(x=>x.t);
+      /* ⚠️ uitem is (src, runs) — src is the STRING it measures for the unbreakable guard, runs is what
+         pdfmake renders. Passing the run object as src (uitem({text:goldRuns(…)})) made String(src)
+         "[object Object]" AND rendered it: every bullet of an EDITED résumé exported as that literal.
+         Live bug since v10, invisible to the suites because they only walked the clean docDef. */
+      if(items.length)c.push({ul:items.map(x=>x.a?uitem(x.t,domRuns(x.li)):uitem(x.t,goldRuns(x.t,jdTerms()))),margin:[0,0,0,3],markerColor:T.mark}); }
     else if(el.tagName==="P"){ c.push({text:domRuns(el),margin:[0,1,0,1]}); }
     else if((el.textContent||"").trim()){ c.push({text:domRuns(el),margin:[0,1,0,1]}); }
   });
   return {pageSize:"A4",pageMargins:[34,32,34,32],defaultStyle:{fontSize:F,color:T.ink,lineHeight:1.12},content:c.length?keepHeads(c):[{text:node.innerText||""}]}; }
+/* ===== v13 — final download gate: the §49 checks cheaply decidable on the docDef itself. ERRORS
+   (placeholder tokens, raw LaTeX, unsafe links, object coercion) confirm before download; duplicate
+   bullets and raw visible URLs are returned as warnings for tests/preflight. Pure, <5ms. ===== */
+function docDefStrings(o,acc){ acc=acc||[]; if(o==null)return acc;
+  if(typeof o==="string"){ if(o.trim())acc.push(o); return acc; }
+  if(Array.isArray(o)){ o.forEach(x=>docDefStrings(x,acc)); return acc; }
+  if(typeof o==="object"){ if("text" in o)docDefStrings(o.text,acc);
+    if(Array.isArray(o.ul))o.ul.forEach(u=>docDefStrings(u,acc));
+    if(Array.isArray(o.columns))docDefStrings(o.columns,acc);
+    if(Array.isArray(o.content))docDefStrings(o.content,acc);
+    if(Array.isArray(o.stack))docDefStrings(o.stack,acc); }
+  return acc; }
+function docDefLinks(o,acc){ acc=acc||[]; if(o==null||typeof o!=="object")return acc;
+  if(Array.isArray(o)){ o.forEach(x=>docDefLinks(x,acc)); return acc; }
+  if(typeof o.link==="string")acc.push(o.link);
+  ["text","ul","columns","content","stack"].forEach(k=>{ if(o[k]&&typeof o[k]==="object")docDefLinks(o[k],acc); });
+  return acc; }
+function validateDocDef(def){ const errs=[],warns=[];
+  const ss=docDefStrings(def);
+  ss.forEach(s=>{
+    if(/\[(?:ADD|FILL|INSERT|TODO)[^\]]*\]|\{\{[^}]*\}\}/i.test(s))errs.push("placeholder token: “"+s.slice(0,70)+"”");
+    if(/\[object Object\]|\bundefined undefined\b/.test(s))errs.push("corrupted text: “"+s.slice(0,70)+"”");
+    if(/\\(?:textbf|item|section|href|begin|end)\b|\\[a-zA-Z]{2,}\{/.test(s))errs.push("raw LaTeX leaked: “"+s.slice(0,70)+"”");
+    if(/https?:\/\/\S{10,}/.test(s))warns.push("raw URL as visible text: “"+s.slice(0,60)+"”"); });
+  docDefLinks(def).forEach(u=>{ if(!safeUrl(u))errs.push("unsafe/broken hyperlink: "+String(u).slice(0,60)); });
+  (function walk(o){ if(o==null||typeof o!=="object")return; if(Array.isArray(o)){o.forEach(walk);return;}
+    if(Array.isArray(o.ul)){ const seen={}; o.ul.forEach(u=>{ const t=docDefStrings(u).join(" ").toLowerCase().replace(/\s+/g," ").trim(); if(t){ if(seen[t])warns.push("duplicate bullet: “"+t.slice(0,60)+"”"); seen[t]=1; } }); }
+    ["text","columns","content","stack"].forEach(k=>{ if(o[k]&&typeof o[k]==="object")walk(o[k]); }); })(def);
+  return {errs:errs.slice(0,6),warns:warns.slice(0,6)}; }
+function gateDef(def){ try{ const v=validateDocDef(def);
+  if(v.errs.length)return confirm("⚠ Download check found problems:\n\n• "+v.errs.join("\n• ")+"\n\nDownload anyway?"); }catch(e){}
+  return true; }
 function makePdf(which){ const cv=CUR&&CUR.cv; if(!cv){alert("Run analysis first.");return;}
   if(window.__noPdfMake||!window.pdfMake){ printFallback(which); return; }
   const node=document.getElementById(which); const edited=node&&node.dataset&&node.dataset.dirty==="1"; let def;
@@ -2523,9 +2926,11 @@ function makePdf(which){ const cv=CUR&&CUR.cv; if(!cv){alert("Run analysis first
       let d2=def;
       if(sol&&sol.font){ try{ d2=resumeDocDef(cv,sol.font); }catch(e){ d2=def; } }
       else if(sol&&sol.font===null){ try{ const pe=document.getElementById("cvPages"); if(pe){ pe.style.display="block"; pe.textContent="Even at "+FIT1_FLOOR+"pt this content needs two pages — exporting the readable two-page version instead. Nothing was dropped. (Fit: condense to 1 page trims lowest-relevance bullets if one page matters more.)"; } }catch(e){} }
+      if(!gateDef(d2))return;
       try{ pdfMake.createPdf(d2).download(fnameFor(which)+".pdf"); }catch(e){ printFallback(which); }
     });
     return true; }
+  if(!gateDef(def))return;
   try{ pdfMake.createPdf(def).download(fnameFor(which)+".pdf"); return true; }
   catch(e){ console&&console.warn&&console.warn(e); printFallback(which); } }
 /* the download bubble lives in the MAIN window's chrome — from a side panel the user sees nothing,
@@ -2944,7 +3349,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     var box=$("nacct"); if(!box)return;
     if(AUTH_USER){
       var em=AUTH_USER.email||"account";
-      box.innerHTML='<span class="chip ok"><i class="dot"></i>Synced</span><span class="acctmail" title="'+esc(em)+'">'+esc(em)+'</span><button class="sm ghost" data-act="aiKeys" title="Optional: route the ✦ AI buttons through your own (free) provider key">⚙ AI<span id="akSign"></span></button>'+(needsPw()?'<button class="sm ghost" data-act="authAddPw" title="Add a password so this account also works where Google sign-in is impossible, such as the side panel">Set a password</button>':'')+'<button class="sm ghost" data-act="authSignOut">Sign out</button>';
+      box.innerHTML='<span class="chip ok"><i class="dot"></i>Synced</span><span class="acctmail" title="'+esc(em)+'">'+esc(em)+'</span><button class="sm ghost" data-act="aiKeys" title="Optional: route the ✦ AI buttons through your own (free) provider key">⚙ AI<span id="akSign"></span></button>'+(needsPw()?'<button class="sm ghost" data-act="authAddPw" title="Add a password so this account also works where Google sign-in is impossible, such as the side panel">Set a password</button>':'')+'<button class="sm ghost" data-act="exportData" title="Download everything this app holds about you as one JSON file">⬇ My data</button><button class="sm ghost" data-act="delAcct" title="Permanently delete your account and every row it owns">Delete account</button><button class="sm ghost" data-act="authSignOut">Sign out</button>';
       try{ byokSign(); }catch(e){}
     } else { box.innerHTML=""; }
   }
@@ -3190,17 +3595,18 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     if(sec==="certifications"||sec==="achievements"||sec==="publications"){  /* rephrase-only, digit-guarded like bullets */
       if(node.tagName!=="UL"||!li)return {kind:"fact"};
       var ij=[].slice.call(node.children).indexOf(li); if(ij<0)return {kind:"fact"};
-      return {kind:"item",sec:sec,idx:ij,el:li,text:li.innerText||li.textContent||""}; }
+      var tEl=(li.querySelector&&li.querySelector(".ctxt"))||li;   /* v13: a linked cert edits its TEXT — the label/url are facts, not prose */
+      return {kind:"item",sec:sec,idx:ij,el:li,text:tEl.innerText||tEl.textContent||""}; }
     return {kind:"fact"}; }                                                 /* skills/education: keywords + facts — manual edit only */
 
   /* ---- fab + popup ---- */
   var _aiPop=null,_aiFab=null,_aiCtx=null,_aiTone="balanced",_aiLen=0,_aiBusy=false,_aiSeq=0;
-  function aiFabEl(){ if(_aiFab)return _aiFab; var f=document.createElement("div"); f.id="aiFab"; f.textContent="✦"; f.title="AI edit";
+  function aiFabEl(){ if(_aiFab)return _aiFab; var f=document.createElement("div"); f.id="aiFab"; f.className="lite"; f.textContent="✦"; f.title="AI edit";
     f.addEventListener("mousedown",function(e){ e.preventDefault(); e.stopPropagation(); });
     f.addEventListener("click",function(){ f.style.display="none"; if(_aiCtx)openAiPop(); });
     document.body.appendChild(f); _aiFab=f; return f; }
   function aiPopEl(){ if(_aiPop)return _aiPop;
-    var p=document.createElement("div"); p.id="aiPop";
+    var p=document.createElement("div"); p.id="aiPop"; p.className="lite";
     p.innerHTML='<p class="lpt"><span id="apTitle">✦ AI edit</span><span class="x" data-act="aiPopClose">✕</span></p>'+
       '<p class="orig" id="apOrig"></p>'+
       '<div id="apTones"></div>'+
@@ -3281,7 +3687,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           eMsg=(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow.":(st===404)?"AI backend isn't deployed yet — manual editing keeps working.":"AI is unreachable right now — try again in a moment."; }
         else d=r.data||{};
       }catch(e){ eMsg="AI is unreachable right now — try again in a moment."; } }
-    var viaOai=byokSettle(bk,d);
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d);
     _aiBusy=false;
     if(seq!==_aiSeq||_aiCtx!==c)return;   /* stale response: popup was closed or retargeted while awaiting */
     if(eMsg){ res.innerHTML=""; er.textContent=eMsg; er.style.display="block"; return; }
@@ -3336,8 +3742,10 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
       else if(c.el){ c.el.textContent=nw; if(doc&&doc.dataset)doc.dataset.dirty="1"; } }  /* dirty doc: WYSIWYG only, same rule as manual edits */
     else if(c.kind==="item"){
       if(!dirty&&CUR&&CUR.cvBase&&Array.isArray(CUR.cvBase[c.sec])&&CUR.cvBase[c.sec][c.idx]!=null){
-        CUR.cvBase[c.sec][c.idx]=nw; try{ CUR.cv=buildDisplayCv(); renderResume(); syncDerived(); }catch(e){} }
-      else if(c.el){ c.el.textContent=nw; if(doc&&doc.dataset)doc.dataset.dirty="1"; } }
+        var old=CUR.cvBase[c.sec][c.idx];   /* v13: object certs keep url/label through a rephrase */
+        CUR.cvBase[c.sec][c.idx]=(old&&typeof old==="object")?Object.assign({},old,{text:nw}):nw;
+        try{ CUR.cv=buildDisplayCv(); renderResume(); syncDerived(); }catch(e){} }
+      else if(c.el){ var tEl2=(c.el.querySelector&&c.el.querySelector(".ctxt"))||c.el; tEl2.textContent=nw; if(doc&&doc.dataset)doc.dataset.dirty="1"; } }
     else if(c.kind==="cover"){
       if(!dirty&&CUR&&CUR.cover){ AI_UNDO_COVER=String(CUR.cover); AI_UNDO_COVER_RUN=CUR;   /* Undo + resync notice cover this edit too */
         var segs=String(CUR.cover).split(/(\n+)/); var ti=2*(c.idx-1);
@@ -3359,32 +3767,34 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     d.addEventListener("input",function(){ if(_aiFab)_aiFab.style.display="none"; }); });
 
   /* ---- batch passes (résumé toolbar) — apply-all with one Undo; guarded when hand-editing ---- */
-  async function aiBulk(mode){
-    if(!CUR){ aiMsg("aiCvMsg","Run the analysis first."); return; }
+  async function aiBulk(mode,plan){
+    if(!CUR){ aiMsg("aiCvMsg","Run the analysis first."); return "err"; }
     var doc=document.getElementById("resumeDoc");
-    if(doc&&doc.dataset&&doc.dataset.dirty==="1"){ aiMsg("aiCvMsg","Finish manual editing first (✓ Done) — a batch AI pass would overwrite your changes."); return; }
+    if(doc&&doc.dataset&&doc.dataset.dirty==="1"){ aiMsg("aiCvMsg","Finish manual editing first (✓ Done) — a batch AI pass would overwrite your changes."); return "err"; }
     var run0=CUR, cv=CUR.cvBase||CUR.cv, bl=collectBullets(cv,mode==="tailor"?999:12);
     var body;
     if(mode==="review")body=Object.assign({mode:"review",critique:true,bullets:bl},aiGround(cv));
     else if(mode==="tailor")body=Object.assign({mode:"tailor",master:String((window.__masterText&&window.__masterText())||"").slice(0,12000),bullets:bl},aiGround(cv));
     else body=Object.assign({mode:"humanize",texts:[{id:"sum",text:cv.summary||""}].concat(bl.slice(0,7)).filter(function(t){return t.text;})},aiGround(cv));
+    /* v13: an approved tailoring plan rides along, trimmed to the fields the TAILOR_AGENT acts on */
+    if(mode==="tailor"&&plan){ try{ body.plan=JSON.stringify({read:plan.read,angle:plan.angle,gaps:plan.gaps,projects:plan.projects,modify:plan.modify,keep:plan.keep}).slice(0,1500); }catch(e){} }
     var bk=byokAttach(body);
     aiMsg("aiCvMsg",'<span class="spin"></span>'+(mode==="review"?"AI is enriching your bullets against this JD, then critiquing itself… (~8s)":mode==="tailor"?"AI is tailoring your whole résumé to this JD in one pass — summary + bullets, every fact locked…":"AI is rewording your résumé in a human voice — every fact and number stays…"));
     var d=null;
     if(window.__AI_FAKE){ d=window.__AI_FAKE; }
-    else{ if(!SB||!AUTH_USER){ aiMsg("aiCvMsg","Sign in to use AI editing."); return; }
+    else{ if(!SB||!AUTH_USER){ aiMsg("aiCvMsg","Sign in to use AI editing."); return "err"; }
       try{ var r=await SB.functions.invoke("ai",{body:body});
         if(r.error){ var st=r.error.context&&r.error.context.status;
-          aiMsg("aiCvMsg",(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow. Deterministic tailoring keeps working.":(st===404)?"AI backend isn't deployed yet — deterministic tailoring still has you covered.":"AI is unreachable right now — try again in a moment."); return; }
+          aiMsg("aiCvMsg",(st===402)?esc(creditsMsg()):(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow. Deterministic tailoring keeps working.":(st===404)?"AI backend isn't deployed yet — deterministic tailoring still has you covered.":"AI is unreachable right now — try again in a moment."); return "err"; }
         d=r.data||{};
-      }catch(e){ aiMsg("aiCvMsg","AI is unreachable right now — try again in a moment."); return; } }
-    var viaOai=byokSettle(bk,d);
+      }catch(e){ aiMsg("aiCvMsg","AI is unreachable right now — try again in a moment."); return "err"; } }
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d); if(typeof entApply==="function")entApply(d);
     /* the await freed the event loop — re-check the world before touching anything */
-    if(CUR!==run0){ aiMsg("aiCvMsg","That AI pass expired — a new analysis ran while it was working. Nothing was changed."); return; }
+    if(CUR!==run0){ aiMsg("aiCvMsg","That AI pass expired — a new analysis ran while it was working. Nothing was changed."); return "err"; }
     var doc2=document.getElementById("resumeDoc");
-    if(doc2&&doc2.dataset&&doc2.dataset.dirty==="1"){ aiMsg("aiCvMsg","You started manual edits while AI was working — nothing was applied, so they stay safe."); return; }
-    if(mode!=="review"&&!window.__AI_FAKE&&(!d||d._v!==2)){ aiMsg("aiCvMsg","This AI pass needs the latest backend — re-paste the edge function in the Supabase dashboard, then retry."); return; }
-    if(mode==="tailor"&&!window.__AI_FAKE&&d._mode!=="tailor"){ aiMsg("aiCvMsg","✦ Tailor to JD needs the newest AI backend — re-paste the edge function in the Supabase dashboard, then retry."); return; }
+    if(doc2&&doc2.dataset&&doc2.dataset.dirty==="1"){ aiMsg("aiCvMsg","You started manual edits while AI was working — nothing was applied, so they stay safe."); return "err"; }
+    if(mode!=="review"&&!window.__AI_FAKE&&(!d||d._v!==2)){ aiMsg("aiCvMsg","This AI pass needs the latest backend — re-paste the edge function in the Supabase dashboard, then retry."); return "err"; }
+    if(mode==="tailor"&&!window.__AI_FAKE&&d._mode!=="tailor"){ aiMsg("aiCvMsg","✦ Tailor to JD needs the newest AI backend — re-paste the edge function in the Supabase dashboard, then retry."); return "err"; }
     var byId={}; bl.forEach(function(b){byId[b.id]=b.text;});
     var cand=(Array.isArray(d.rewrites)?d.rewrites:[]).filter(function(x){return x&&byId[x.id];});
     var rws=cand.map(function(x){return {id:x.id,text:deSlop(String(x.text||"").trim())};})
@@ -3396,7 +3806,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     var sumOK=!!(sumNew&&slopFree(sumNew,sc.src)&&validSummary(sc.src,sumNew,sc.years,sc.role,sc.realTitle));
     var sumWhy="",sumOld=String((CUR.cvBase&&CUR.cvBase.summary)||"");
     if(sumOK){ sumWhy=sumDowngrade(sumOld,sumNew); if(sumWhy)sumOK=false; }
-    if(!rws.length&&!sumOK){ aiMsg("aiCvMsg",sumWhy?("Nothing was applied. The AI summary was rejected because "+esc(sumWhy)+", and no bullet rewrite passed the guardrail — your résumé is unchanged."):cand.length?"The truthfulness guardrail rejected every suggestion (changed numbers or slop wording) — nothing was applied.":"AI didn't find anything to improve — your résumé already reads well for this JD."); return; }
+    if(!rws.length&&!sumOK){ aiMsg("aiCvMsg",sumWhy?("Nothing was applied. The AI summary was rejected because "+esc(sumWhy)+", and no bullet rewrite passed the guardrail — your résumé is unchanged."):cand.length?"The truthfulness guardrail rejected every suggestion (changed numbers or slop wording) — nothing was applied.":"AI didn't find anything to improve — your résumé already reads well for this JD."); return "none"; }
     AI_UNDO=JSON.stringify(CUR.cvBase); AI_UNDO_RUN=CUR;
     var changes=[];   /* {label,before,after} — captured BEFORE the write so the diff is real */
     rws.forEach(function(x){ var m=x.id.match(/^([ep])(\d+):(\d+)$/); if(!m)return;
@@ -3421,10 +3831,86 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     var sumNote=sumWhy?('<div class="aitip">Kept your existing summary — the AI version was not an improvement: '+esc(sumWhy)+'.</div>'):"";
     aiMsg("aiCvMsg",'✦ '+(mode==="tailor"?"Tailored to this JD — applied ":"Applied ")+rws.length+' bullet rewrite'+(rws.length===1?"":"s")+(sumOK?" + a stronger summary":"")+
       (cand.length>rws.length?' · guardrail rejected '+(cand.length-rws.length):'')+esc(byokNote(bk,viaOai,d))+
-      ' <button class="sm ghost" data-act="aiUndoAll">Undo</button>'+(mode==="tailor"?' <button class="sm ghost" data-act="aiAudit" title="Three-lens review of the result before you send it">🔬 Audit this</button>':'')+jdRead+sumNote+diff); }
+      ' <button class="sm ghost" data-act="aiUndoAll">Undo</button>'+(mode==="tailor"?' <button class="sm ghost" data-act="aiAudit" title="Three-lens review of the result before you send it">🔬 Audit this</button>':'')+jdRead+sumNote+diff); return "ok"; }
   window.aiImproveAll=function(){ aiBulk("review"); };
   window.aiHumanizeResume=function(){ aiBulk("humanize"); };
   window.aiTailorJD=function(){ aiBulk("tailor"); };
+
+  /* ---- v13 ✦ Deep tailor — the multi-pass pipeline: plan (1 action) → YOUR review → tailor (1) →
+     audit (1). Client-orchestrated: each pass is one edge-fn call; progress lines flip on REAL promise
+     settles (never timers); a failure mid-run degrades honestly and the deterministic result always
+     stands. The plan pause is §37 STEP 4 — nothing is generated until the user approves the read. ---- */
+  var LEFTK="apply_house_left_v1";   /* device-local mirror of the server's _left stamp — advisory only */
+  function noteLeft(d){ try{ if(d&&typeof d._left==="number")localStorage.setItem(LEFTK,JSON.stringify({day:new Date().toISOString().slice(0,10),left:d._left})); }catch(e){} }
+  function houseLeftGet(){ try{ var o=JSON.parse(localStorage.getItem(LEFTK)||"null"); return (o&&o.day===new Date().toISOString().slice(0,10)&&typeof o.left==="number")?o.left:null; }catch(e){ return null; } }
+  var PIPE=null, PLAN_CUR=null;
+  function pipePaint(){ var el=$("pipeLog"); if(!el)return; if(!PIPE){ el.style.display="none"; el.innerHTML=""; return; }
+    el.style.display="block";
+    el.innerHTML=PIPE.steps.map(function(s){ return '<div>'+(s.st==="run"?'<span class="spin"></span>':s.st==="ok"?"✓":s.st==="skip"?"⊘":s.st==="err"?"✗":"◇")+' '+esc(s.label)+(s.note?' <span style="opacity:.7">— '+esc(s.note)+'</span>':'')+'</div>'; }).join(""); }
+  function pipeStep(id,st,note){ if(!PIPE)return; var s=PIPE.steps.filter(function(x){return x.id===id;})[0]; if(s){ s.st=st; if(note!=null)s.note=note; } pipePaint(); }
+  window.aiPipeline=async function(){
+    if(!CUR){ aiMsg("aiCvMsg","Run the analysis first."); return; }
+    var doc=document.getElementById("resumeDoc");
+    if(doc&&doc.dataset&&doc.dataset.dirty==="1"){ aiMsg("aiCvMsg","Finish manual editing first (✓ Done) — the pipeline rewrites the document."); return; }
+    var left=houseLeftGet();
+    if(left!=null&&left<3&&!byokGet()&&!window.__AI_FAKE_PLAN){ if(!confirm("The full pipeline uses 3 AI actions (plan → tailor → audit) and you have about "+left+" left today. Run anyway?"))return; }
+    PIPE={run0:CUR,steps:[
+      {id:"det",label:"Deterministic engine — parse, scores, evidence",st:"ok",note:"instant · free · already done"},
+      {id:"plan",label:"Read the JD & draft the tailoring plan",st:"run",note:"1 AI action"},
+      {id:"gen",label:"Generate — tailor summary + bullets to the plan",st:"idle",note:"1 AI action, after your review"},
+      {id:"audit",label:"Recruiter simulation — three-lens audit",st:"idle",note:"1 AI action"}]};
+    pipePaint();
+    var run0=CUR, cv=CUR.cvBase||CUR.cv, bl=collectBullets(cv,999);
+    var body=Object.assign({mode:"plan",master:String((window.__masterText&&window.__masterText())||"").slice(0,8000),bullets:bl},aiGround(cv));
+    var bk=byokAttach(body), t0=Date.now(), d=null;
+    if(window.__AI_FAKE_PLAN){ d=window.__AI_FAKE_PLAN; }
+    else{ if(!SB||!AUTH_USER){ pipeStep("plan","err","sign in to use AI"); return; }
+      try{ var r=await SB.functions.invoke("ai",{body:body});
+        if(r.error){ var st=r.error.context&&r.error.context.status;
+          pipeStep("plan","err",(st===429)?"daily AI used up — the deterministic plan below stands":(st===404)?"backend not deployed":"AI unreachable");
+          planRender(detPlan(CUR),true); return; }
+        d=r.data||{};
+      }catch(e){ pipeStep("plan","err","AI unreachable"); planRender(detPlan(CUR),true); return; } }
+    var viaOai=byokSettle(bk,d); noteLeft(d); entApply(d);
+    if(CUR!==run0){ pipeStep("plan","err","expired — a new analysis ran"); PIPE=null; pipePaint(); return; }
+    if(!window.__AI_FAKE_PLAN&&(!d||d._v!==2||d._mode!=="plan")){ pipeStep("plan","err","needs the newest backend — re-paste the edge function; showing the deterministic plan"); planRender(detPlan(CUR),true); return; }
+    pipeStep("plan","ok",((Date.now()-t0)/1000).toFixed(1)+"s"+(d._model?" · "+d._model:"")+byokNote(bk,viaOai,d));
+    PLAN_CUR={plan:d,run0:run0};
+    planRender(d,false);
+    /* refresh the balance AFTER the card is up, then repaint it — the count is decoration, so it must
+       never delay or block the plan the user is waiting to read (and a stale deploy simply leaves it off) */
+    try{ if(!byokGet()&&creditsLeft()==null){ var e2=await entFetch(); if(e2&&PLAN_CUR&&PLAN_CUR.run0===CUR)planRender(PLAN_CUR.plan,false); } }catch(e){} };
+  function planRender(p,det){ var el=$("planBox"); if(!el)return; if(!p){ el.style.display="none"; return; }
+    if(det)PLAN_CUR=null;   /* a deterministic plan is a VIEW, not tailor input — analyze() already applied it */
+    var h='<h5>// Tailoring plan '+(det?'<span class="chip">deterministic — already applied by the engine</span>':'<span class="chip">✦ AI — awaiting your review</span>')+'</h5>';
+    if(p.read)h+='<div class="hint"><b>Read the JD as:</b> '+esc(p.read)+'</div>';
+    if(p.problems&&p.problems.length)h+='<div class="hint"><b>Hiring to solve:</b> '+p.problems.map(esc).join(" · ")+'</div>';
+    if(p.angle)h+='<div class="hint"><b>Summary angle:</b> '+esc(p.angle)+'</div>';
+    if(p.evidence&&p.evidence.length)h+='<div class="hint" style="margin-top:5px"><b>Strongest evidence:</b></div>'+p.evidence.slice(0,8).map(function(x){return '<div class="hint">• '+esc(x.req)+(x.quote?' — “'+esc(x.quote)+'”':'')+'</div>';}).join("");
+    if(p.gaps&&p.gaps.length)h+='<div class="hint" style="margin-top:5px"><b>Honest gaps:</b></div>'+p.gaps.map(function(x){return '<div class="hint">• '+esc(x.req)+(x.transfer?' <span style="opacity:.75">— transferable: '+esc(x.transfer)+'</span>':' <span style="opacity:.75">— no honest bridge; never invent it</span>')+'</div>';}).join("");
+    if(p.projects&&p.projects.length)h+='<div class="hint" style="margin-top:5px"><b>Projects:</b> '+p.projects.map(function(x){return esc(x.name)+" ("+esc(x.act)+")";}).join(" · ")+'</div>';
+    if(p.modify&&p.modify.length)h+='<div class="hint" style="margin-top:5px"><b>'+p.modify.length+' bullets picked for rewriting</b>'+(p.keep&&p.keep.length?' · '+p.keep.length+' already strong stay untouched':'')+'</div>';
+    var cl=(typeof creditsLeft==="function")?creditsLeft():null, hasKey=!!byokGet();
+    var cnote=(cl!=null&&!hasKey)?(' · '+cl+' generation'+(cl===1?'':'s')+' left'):(hasKey?' · via your own key':'');
+    h+='<div class="row" style="margin-top:8px"><button class="sm primary" data-act="planGen" title="Runs ✦ Tailor to JD'+(det?'':' with this plan')+' (1 AI action) — every truth guardrail stays on">✦ Generate'+(det?'':' with this plan')+' (1 AI action)'+esc(cnote)+'</button><button class="sm ghost" data-act="planSkip">Dismiss</button></div>';
+    el.innerHTML=h; el.style.display="block"; }
+  window.planGen=async function(){ var el=$("planBox"); if(el){ el.style.display="none"; el.innerHTML=""; }
+    var plan=(PLAN_CUR&&PLAN_CUR.run0===CUR)?PLAN_CUR.plan:null;
+    if(PIPE)pipeStep("gen","run"); var t0=Date.now();
+    var st=await aiBulk("tailor",plan);
+    if(PIPE){
+      if(st==="ok")pipeStep("gen","ok",((Date.now()-t0)/1000).toFixed(1)+"s — see the changes below");
+      else if(st==="none")pipeStep("gen","ok","nothing passed the guardrail — document unchanged");
+      else pipeStep("gen","err","see the message below");
+      if(st==="ok"){ pipeStep("audit","run"); var t1=Date.now();
+        try{ await window.aiAudit(); pipeStep("audit","ok",((Date.now()-t1)/1000).toFixed(1)+"s — report below"); }
+        catch(e){ pipeStep("audit","err","audit failed"); } }
+      else pipeStep("audit","skip","skipped — nothing new to audit");
+      PIPE=null; }   /* steps stay painted as their final states; state is retired */
+    PLAN_CUR=null; };
+  window.planSkip=function(){ var el=$("planBox"); if(el){ el.style.display="none"; el.innerHTML=""; }
+    if(PIPE){ pipeStep("gen","skip","dismissed at review"); pipeStep("audit","skip",""); PIPE=null; }
+    PLAN_CUR=null; };
 
   /* ---- 🔬 Audit — three reviewer lenses in ONE pass; critique only, never touches the document ----
      Generate → Critique → Explain: scores per lens, missing signals marked supported / NOT-in-your-master
@@ -3446,7 +3932,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           aiMsg(W,(st===429)?"⏳ You have used today's AI actions — add your own free key in ⚙ AI, or try again tomorrow.":(st===404)?"AI backend is not deployed yet — the deterministic engine stands.":"AI is unreachable right now — try again in a moment."); return; }
         d=r.data||{};
       }catch(e){ aiMsg(W,"AI is unreachable right now — try again in a moment."); return; } }
-    var viaOai=byokSettle(bk,d);
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d);
     if(CUR!==run0){ aiMsg(W,"That audit expired — a new analysis ran while it was working."); return; }
     if(d._v!==2||d._mode!=="audit"){ aiMsg(W,"🔬 Audit needs the newest AI backend — re-paste the edge function in the Supabase dashboard, then retry."); return; }
     var sc=function(x){ return Math.max(0,Math.min(100,Math.round(+(((x||{}).score))||0))); };
@@ -3495,7 +3981,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
           aiMsg("aiClMsg",(st===429)?"⏳ You've used today's built-in AI actions — add your own free key in ⚙ AI, or try again tomorrow.":(st===404)?"AI backend isn't deployed yet — the deterministic letter stands.":"AI is unreachable right now — try again in a moment."); return; }
         d=r.data||{};
       }catch(e){ aiMsg("aiClMsg","AI is unreachable right now — try again in a moment."); return; } }
-    var viaOai=byokSettle(bk,d);
+    var viaOai=byokSettle(bk,d); if(typeof noteLeft==="function")noteLeft(d);
     /* the await freed the event loop — never write a Company-A letter into a Company-B analysis */
     if(CUR!==run0){ aiMsg("aiClMsg","That Humanize expired — a new analysis ran while it was working. Nothing was changed."); return; }
     var cd2=document.getElementById("coverDoc");
@@ -3560,6 +4046,41 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
      Providers all speak the OpenAI wire format (the edge fn has one adapter for the lot). Model is a
      free-text field, never a dropdown of hard-coded names: provider catalogues change monthly and a
      stale list would quietly pin the user to a model they didn't choose. Blank ⇒ the server default. */
+  /* ---- v13 entitlements (display only — the edge function is the authority) + privacy tools ----
+     1 credit = one full house AI tailor pass. BYOK passes are never charged. The deterministic engine
+     is unmetered forever. There are NO price literals here on purpose: tier labels and prices come
+     from the server's `tiers` table, so the owner retunes pricing in the dashboard, not in a release. */
+  var ENTK="apply_ent_v1";
+  function entGet(){ try{ var o=JSON.parse(localStorage.getItem(ENTK)||"null"); return (o&&typeof o==="object")?o:null; }catch(e){ return null; } }
+  function entSet(o){ try{ localStorage.setItem(ENTK,JSON.stringify(o||{})); }catch(e){} }
+  function entApply(d){ if(!d||typeof d._credits!=="number")return; var o=entGet()||{}; o.credits=d._credits; o.at=Date.now(); entSet(o); }
+  async function entFetch(){ if(!SB||!AUTH_USER)return null;
+    try{ var r=await SB.functions.invoke("ai",{body:{mode:"entitlements"}});
+      if(r.error||!r.data||r.data._mode!=="entitlements")return null;   /* stale deploy → stay silent, never guess */
+      var o={tier:r.data.tier,credits:r.data.credits,tiers:r.data.tiers||[],at:Date.now()}; entSet(o); return o;
+    }catch(e){ return null; } }
+  function creditsLeft(){ var o=entGet(); return (o&&typeof o.credits==="number")?o.credits:null; }
+  /* the honest zero-credit message: no fake paywall, no dead Upgrade button — paid plans are not live */
+  function creditsMsg(){ return "You've used your free AI generation. Paid plans aren't live yet — add your own free provider key in ⚙ AI (Gemini, GitHub Models, OpenRouter and others all have free tiers) and every AI pass keeps working. The deterministic engine never needed a credit and never will."; }
+  window.exportData=async function(){
+    var out={exported_at:new Date().toISOString(),app:"Apply Co-Pilot",note:"Everything this app holds about you. Local keys are this device; profile is your account row.",local:{},profile:null};
+    try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf("apply_")===0&&k!==OAIK)out.local[k]=localStorage.getItem(k); } }catch(e){}   /* the API key is a secret, not data to hand back in a file */
+    try{ if(SB&&AUTH_USER){ var r=await SB.from("profiles").select("*").eq("id",AUTH_USER.id).maybeSingle(); if(!r.error)out.profile=r.data; } }catch(e){}
+    try{ var b=new Blob([JSON.stringify(out,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),x=document.createElement("a");
+      x.href=u; x.download="apply-copilot-data.json"; x.click(); URL.revokeObjectURL(u); }catch(e){}
+  };
+  window.delAcct=async function(){
+    if(!SB||!AUTH_USER)return;
+    var em=String(AUTH_USER.email||"");
+    var typed=prompt("This permanently deletes your account, your master résumé, your tracker and every row this app holds. It cannot be undone.\n\nType your email address to confirm:\n"+em);
+    if(!typed||typed.trim().toLowerCase()!==em.trim().toLowerCase()){ if(typed!=null)alert("That didn't match — nothing was deleted."); return; }
+    try{ var r=await SB.functions.invoke("ai",{body:{mode:"delete_account",confirm:typed.trim()}});
+      if(r.error||!r.data||!r.data.deleted){ alert("Couldn't delete the account just now"+((r.data&&r.data._mode!=="delete_account")?" — the backend needs re-pasting in the Supabase dashboard.":" — please try again in a moment.")); return; }
+    }catch(e){ alert("Couldn't reach the server — nothing was deleted."); return; }
+    AUTH_USER=null; try{ wipeLocal(); }catch(e){}   /* AUTH_USER first: wipeLocal's removeItem is monkeypatched to schedule a push */
+    alert("Your account and all of its data are gone. Thanks for trying Apply Co-Pilot.");
+    location.reload();
+  };
   var OAIK="apply_oaikey_v1", BYOKCT="apply_byokct_v1", BYOK_DAILY=10;
   var BYOK_PROV={
     gemini:{label:"Google Gemini — free, strongest writing",hint:"AQ.… or AIza…",def:"gemini-flash-latest",url:"https://aistudio.google.com/apikey",site:"aistudio.google.com"},   /* -latest ALIAS: versioned ids (gemini-2.5-*) get retired for new keys (Google 404s them); the alias always tracks the newest flash */
@@ -3607,7 +4128,7 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
   /* ---- ⚙ AI settings popup (key + model; key is never echoed back) ---- */
   var _aiKeys=null;
   function aiKeysPopEl(){ if(_aiKeys)return _aiKeys;
-    var p=document.createElement("div"); p.id="aiKeysPop";
+    var p=document.createElement("div"); p.id="aiKeysPop"; p.className="lite";
     p.innerHTML='<p class="lpt"><span>⚙ AI settings</span><span class="x" data-act="aiKeysClose">✕</span></p>'+
       '<label>Provider — optional, use your own free key</label>'+
       '<select id="akProv" data-chg="aiKeysProv">'+Object.keys(BYOK_PROV).map(function(k){return '<option value="'+k+'">'+esc(BYOK_PROV[k].label)+'</option>';}).join("")+'</select>'+
@@ -3685,6 +4206,8 @@ document.addEventListener("input",e=>{ const id=e.target&&e.target.id;
     aiKeysSave:function(){ window.aiKeysSave(); }, aiKeysClear:function(){ window.aiKeysClear(); },
     aiKeysProv:function(){ aiKeysProvUI(); }, aiKeysTest:function(){ window.aiKeysTest(); },
     aiAudit:function(){ if(window.aiAudit)window.aiAudit(); }, aiAuditKw:function(){ if(window.aiAudit)window.aiAudit("kw"); },
+    aiPipeline:function(){ if(window.aiPipeline)window.aiPipeline(); }, planGen:function(){ if(window.planGen)window.planGen(); }, planSkip:function(){ if(window.planSkip)window.planSkip(); },
+    exportData:function(){ if(window.exportData)window.exportData(); }, delAcct:function(){ if(window.delAcct)window.delAcct(); },
   });
 
   renderForm();
